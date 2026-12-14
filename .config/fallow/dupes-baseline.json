@@ -1,0 +1,60 @@
+{
+  "kind": "dupes",
+  "scope_reasons": [
+    "production"
+  ],
+  "clone_groups": [
+    "apps/extension/src/tools/do/delete.ts:339-359|apps/extension/src/tools/do/set.ts:191-209",
+    "apps/extension/src/tools/do/schemas.ts:35-41|apps/extension/src/tools/do/schemas.ts:48-54",
+    "apps/extension/src/lom/adapter.ts:206-222|apps/extension/src/lom/create-adapter.ts:62-78",
+    "apps/extension/src/tools/do/delete.ts:346-351|apps/extension/src/tools/do/set.ts:196-201|apps/extension/src/undo/locate.ts:54-58",
+    "apps/extension/src/tools/do/copy.ts:60-65|apps/extension/src/tools/do/copy.ts:74-79|apps/extension/src/tools/do/copy.ts:91-96",
+    "packages/cypher/src/parser.ts:302-311|packages/cypher/src/parser.ts:406-416",
+    "apps/extension/src/undo/recreate.ts:35-47|apps/extension/src/undo/recreate.ts:96-108",
+    "apps/extension/src/lom/fingerprint.ts:79-91|apps/extension/src/server/mcp.ts:39-47",
+    "apps/extension/src/tools/do/arrangement-edit.ts:102-113|apps/extension/src/undo/recreate.ts:70-81",
+    "apps/extension/src/undo/recreate.ts:110-123|apps/extension/src/undo/recreate.ts:83-96",
+    "packages/cypher/src/evaluator.ts:507-514|packages/cypher/src/evaluator.ts:526-533",
+    "packages/cypher/src/parser.ts:321-327|packages/cypher/src/parser.ts:423-429",
+    "apps/extension/src/server/http.ts:84-89|packages/env/src/index.ts:25-30",
+    "packages/cypher/src/parser.ts:347-354|packages/cypher/src/parser.ts:633-640",
+    "apps/extension/src/test-support/fake-server.ts:36-41|apps/extension/src/test-support/fake-server.ts:50-55",
+    "packages/cypher/src/evaluator.ts:234-243|packages/cypher/src/evaluator.ts:295-304"
+  ],
+  "clone_fingerprints": [
+    "dup:88741d3d:2",
+    "dup:852c8903:2",
+    "dup:fa28feb0:2",
+    "dup:8a34defd:3",
+    "dup:ad3c9e4c:3",
+    "dup:9252ada1:2",
+    "dup:04c7666f:2",
+    "dup:3b0273c9:2",
+    "dup:a7ad3fa8:2",
+    "dup:c0862303:2",
+    "dup:3b9644a9:2",
+    "dup:70f13ebb:2",
+    "dup:647973b4:2",
+    "dup:153d275c:2",
+    "dup:0d3bab0b:2",
+    "dup:eabd159d:2"
+  ],
+  "normalized_clone_fingerprints": [
+    "dup:a8e4d3a6:2",
+    "dup:3e93712f:2",
+    "dup:130810e7:2",
+    "dup:81cb3f2e:3",
+    "dup:fb90c6e3:3",
+    "dup:a41d93b8:2",
+    "dup:39c88663:2",
+    "dup:7134444f:2",
+    "dup:87b7c127:2",
+    "dup:d61e667e:2",
+    "dup:ce1faa1d:2",
+    "dup:843490fb:2",
+    "dup:6b1147d5:2",
+    "dup:5e0276e3:2",
+    "dup:d2a75137:2",
+    "dup:2c91c574:2"
+  ]
+}
