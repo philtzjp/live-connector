@@ -70,16 +70,16 @@ RETURN p.value, p.min, p.max
 MATCH (t:MidiTrack {name:"Bass"}) CREATE (t)-[:HAS_DEVICE]->(d:Device {name:"Wavetable"})
 ```
 
-| Live | Graph |
-| --- | --- |
-| Track | `Track` node, with `MidiTrack` and `AudioTrack` as subtypes |
-| Device on a track | `(:Track)-[:HAS_DEVICE]->(:Device)` |
-| Device parameter | `(:Device)-[:HAS_PARAM]->(:Parameter)` |
+| Live                        | Graph                                                                            |
+| --------------------------- | -------------------------------------------------------------------------------- |
+| Track                       | `Track` node, with `MidiTrack` and `AudioTrack` as subtypes                      |
+| Device on a track           | `(:Track)-[:HAS_DEVICE]->(:Device)`                                              |
+| Device parameter            | `(:Device)-[:HAS_PARAM]->(:Parameter)`                                           |
 | Mixer volume, pan and sends | `(:Track)-[:HAS_MIXER]->(:Mixer)-[:HAS_VOLUME\|HAS_PAN\|HAS_SEND]->(:Parameter)` |
-| Rack chain | `(:Device)-[:HAS_CHAIN]->(:Chain)` |
-| Playback state | virtual label `Transport` |
-| Write history | virtual label `WriteEvent` |
-| Capture job | virtual label `RenderJob` |
+| Rack chain                  | `(:Device)-[:HAS_CHAIN]->(:Chain)`                                               |
+| Playback state              | virtual label `Transport`                                                        |
+| Write history               | virtual label `WriteEvent`                                                       |
+| Capture job                 | virtual label `RenderJob`                                                        |
 
 `meta` returns the complete list of labels and the grammar at runtime.
 
@@ -112,11 +112,19 @@ Set editing goes through the SDK. Transport control and Main output capture go t
 Main output capture records the finished signal, including MIDI instruments and the devices on Main, by recording the Resampling input in real time. Pass `source:"main"` to `render` and go through two steps.
 
 ```json
-{"source":"main","startTime":0,"endTime":64,"preview":true}
+{ "source": "main", "startTime": 0, "endTime": 64, "preview": true }
 ```
 
 ```json
-{"source":"main","startTime":0,"endTime":64,"background":true,"confirm":true,"planId":"plan-...","requestId":"capture-001"}
+{
+    "source": "main",
+    "startTime": 0,
+    "endTime": 64,
+    "background": true,
+    "confirm": true,
+    "planId": "plan-...",
+    "requestId": "capture-001"
+}
 ```
 
 `startTime` and `endTime` are zero-based quarter-note beats. During capture a temporary track is created and loop, punch and record mode are changed, then everything is restored. Other writes, `undo`, and another `render` are rejected until it finishes. Check progress with `MATCH (j:RenderJob {id:"..."}) RETURN j.phase, j.progressFraction`.
@@ -129,12 +137,12 @@ Main output capture records the finished signal, including MIDI instruments and 
 <summary>MCP tools</summary>
 <br>
 
-| Tool | Purpose |
-| --- | --- |
-| `meta` | Service info, LOM schema, Cypher grammar, allowed `CALL` procedures, examples, and a Live Set overview |
-| `do` | Cypher reads and writes, and `CALL` for transport |
-| `render` | Pre-FX rendering of an AudioTrack, or real-time capture of the Main output |
-| `undo` | Reverts `do` writes |
+| Tool     | Purpose                                                                                                |
+| -------- | ------------------------------------------------------------------------------------------------------ |
+| `meta`   | Service info, LOM schema, Cypher grammar, allowed `CALL` procedures, examples, and a Live Set overview |
+| `do`     | Cypher reads and writes, and `CALL` for transport                                                      |
+| `render` | Pre-FX rendering of an AudioTrack, or real-time capture of the Main output                             |
+| `undo`   | Reverts `do` writes                                                                                    |
 
 The recommended flow is `meta`, then `do` reads, `do` writes, `render`, and `undo` when needed.
 
@@ -144,12 +152,12 @@ The recommended flow is `meta`, then `do` reads, `do` writes, `render`, and `und
 <summary>Cypher</summary>
 <br>
 
-| Kind | Supported |
-| --- | --- |
-| Read | `MATCH … RETURN` with projection, aggregation, `ORDER BY`, `SKIP` and `LIMIT`. Results are truncated at 500 rows without `LIMIT` |
-| Write | `SET`, `CREATE`, `DELETE`, `COPY` |
-| Pattern | Directed relationships, variable-length hops, basic comparison operators |
-| Procedure | `CALL transport.play()`, `transport.seek()`, `render.cancel()` and others listed by `meta` |
+| Kind      | Supported                                                                                                                        |
+| --------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| Read      | `MATCH … RETURN` with projection, aggregation, `ORDER BY`, `SKIP` and `LIMIT`. Results are truncated at 500 rows without `LIMIT` |
+| Write     | `SET`, `CREATE`, `DELETE`, `COPY`                                                                                                |
+| Pattern   | Directed relationships, variable-length hops, basic comparison operators                                                         |
+| Procedure | `CALL transport.play()`, `transport.seek()`, `render.cancel()` and others listed by `meta`                                       |
 
 </details>
 
@@ -157,10 +165,10 @@ The recommended flow is `meta`, then `do` reads, `do` writes, `render`, and `und
 <summary>Endpoints and settings</summary>
 <br>
 
-| Item | Value |
-| --- | --- |
-| MCP endpoint | `http://127.0.0.1:7799/api/v1/mcp`, Streamable HTTP |
-| Health check | `http://127.0.0.1:7799/health` |
+| Item              | Value                                                                               |
+| ----------------- | ----------------------------------------------------------------------------------- |
+| MCP endpoint      | `http://127.0.0.1:7799/api/v1/mcp`, Streamable HTTP                                 |
+| Health check      | `http://127.0.0.1:7799/health`                                                      |
 | Enable AbletonOSC | `LIVE_CONNECTOR_OSC_ENABLED=true`. Off by default; everything else works without it |
 
 </details>
@@ -224,16 +232,16 @@ RETURN p.value, p.min, p.max
 MATCH (t:MidiTrack {name:"Bass"}) CREATE (t)-[:HAS_DEVICE]->(d:Device {name:"Wavetable"})
 ```
 
-| Live | グラフ |
-| --- | --- |
-| トラック | `Track` ノード。`MidiTrack` と `AudioTrack` はそのサブタイプです |
-| トラック上のデバイス | `(:Track)-[:HAS_DEVICE]->(:Device)` |
-| デバイスのパラメータ | `(:Device)-[:HAS_PARAM]->(:Parameter)` |
+| Live                         | グラフ                                                                           |
+| ---------------------------- | -------------------------------------------------------------------------------- |
+| トラック                     | `Track` ノード。`MidiTrack` と `AudioTrack` はそのサブタイプです                 |
+| トラック上のデバイス         | `(:Track)-[:HAS_DEVICE]->(:Device)`                                              |
+| デバイスのパラメータ         | `(:Device)-[:HAS_PARAM]->(:Parameter)`                                           |
 | ミキサーの音量、パン、センド | `(:Track)-[:HAS_MIXER]->(:Mixer)-[:HAS_VOLUME\|HAS_PAN\|HAS_SEND]->(:Parameter)` |
-| Rack のチェーン | `(:Device)-[:HAS_CHAIN]->(:Chain)` |
-| 再生状態 | 仮想ラベル `Transport` |
-| 書き込み履歴 | 仮想ラベル `WriteEvent` |
-| 録音ジョブ | 仮想ラベル `RenderJob` |
+| Rack のチェーン              | `(:Device)-[:HAS_CHAIN]->(:Chain)`                                               |
+| 再生状態                     | 仮想ラベル `Transport`                                                           |
+| 書き込み履歴                 | 仮想ラベル `WriteEvent`                                                          |
+| 録音ジョブ                   | 仮想ラベル `RenderJob`                                                           |
 
 ラベルの完全な一覧と文法は、実行時に `meta` が返します。
 
@@ -266,11 +274,19 @@ Set の編集は SDK で行います。再生の操作と Main 出力の録音�
 Main 出力の録音では、MIDI 楽器の実音や、Main 上のデバイスを通した完成形の音を、Resampling 入力の実時間録音で取得します。`render` に `source:"main"` を渡し、計画の取得と実行の 2 段階で進めます。
 
 ```json
-{"source":"main","startTime":0,"endTime":64,"preview":true}
+{ "source": "main", "startTime": 0, "endTime": 64, "preview": true }
 ```
 
 ```json
-{"source":"main","startTime":0,"endTime":64,"background":true,"confirm":true,"planId":"plan-...","requestId":"capture-001"}
+{
+    "source": "main",
+    "startTime": 0,
+    "endTime": 64,
+    "background": true,
+    "confirm": true,
+    "planId": "plan-...",
+    "requestId": "capture-001"
+}
 ```
 
 `startTime` と `endTime` は 0 始まりの四分音符の拍数です。録音中は一時トラックを作り、loop、punch、record mode を一時的に変更し、終了後に元へ戻します。録音が終わるまで、ほかの書き込み、`undo`、別の `render` は受け付けません。進捗は `MATCH (j:RenderJob {id:"..."}) RETURN j.phase, j.progressFraction` で確認します。
@@ -283,12 +299,12 @@ Main 出力の録音では、MIDI 楽器の実音や、Main 上のデバイス�
 <summary>MCP ツール</summary>
 <br>
 
-| ツール | 役割 |
-| --- | --- |
-| `meta` | サービス情報、LOM スキーマ、Cypher の文法、使える `CALL` 手続き、例文、Live Set の概要を返します |
-| `do` | Cypher で読み書きし、再生操作の `CALL` を実行します |
-| `render` | AudioTrack を Pre-FX でレンダリングするか、Main 出力を実時間で録音します |
-| `undo` | `do` の書き込みを取り消します |
+| ツール   | 役割                                                                                             |
+| -------- | ------------------------------------------------------------------------------------------------ |
+| `meta`   | サービス情報、LOM スキーマ、Cypher の文法、使える `CALL` 手続き、例文、Live Set の概要を返します |
+| `do`     | Cypher で読み書きし、再生操作の `CALL` を実行します                                              |
+| `render` | AudioTrack を Pre-FX でレンダリングするか、Main 出力を実時間で録音します                         |
+| `undo`   | `do` の書き込みを取り消します                                                                    |
 
 推奨する順序は、`meta`、`do` での読み取り、`do` での書き込み、`render` です。必要なら最後に `undo` で戻します。
 
@@ -298,12 +314,12 @@ Main 出力の録音では、MIDI 楽器の実音や、Main 上のデバイス�
 <summary>Cypher</summary>
 <br>
 
-| 種類 | 対応範囲 |
-| --- | --- |
+| 種類     | 対応範囲                                                                                                      |
+| -------- | ------------------------------------------------------------------------------------------------------------- |
 | 読み取り | `MATCH … RETURN`。射影、集計、`ORDER BY`、`SKIP`、`LIMIT` に対応します。`LIMIT` を省くと 500 行で打ち切ります |
-| 書き込み | `SET`、`CREATE`、`DELETE`、`COPY` |
-| パターン | 向きのある関係、可変長の hop、基本的な比較演算 |
-| 手続き | `CALL transport.play()`、`transport.seek()`、`render.cancel()` など。一覧は `meta` が返します |
+| 書き込み | `SET`、`CREATE`、`DELETE`、`COPY`                                                                             |
+| パターン | 向きのある関係、可変長の hop、基本的な比較演算                                                                |
+| 手続き   | `CALL transport.play()`、`transport.seek()`、`render.cancel()` など。一覧は `meta` が返します                 |
 
 </details>
 
@@ -311,10 +327,10 @@ Main 出力の録音では、MIDI 楽器の実音や、Main 上のデバイス�
 <summary>エンドポイントと設定</summary>
 <br>
 
-| 項目 | 値 |
-| --- | --- |
-| MCP エンドポイント | `http://127.0.0.1:7799/api/v1/mcp`。Streamable HTTP で接続します |
-| ヘルスチェック | `http://127.0.0.1:7799/health` |
+| 項目                | 値                                                                                  |
+| ------------------- | ----------------------------------------------------------------------------------- |
+| MCP エンドポイント  | `http://127.0.0.1:7799/api/v1/mcp`。Streamable HTTP で接続します                    |
+| ヘルスチェック      | `http://127.0.0.1:7799/health`                                                      |
 | AbletonOSC の有効化 | `LIVE_CONNECTOR_OSC_ENABLED=true`。既定では無効で、使わなくてもほかの機能は動きます |
 
 </details>

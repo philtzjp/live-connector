@@ -8,6 +8,7 @@ import {
     Track,
 } from "@ableton-extensions/sdk"
 import { BadRequestError } from "@live-connector/error"
+
 import type { ServerDeps, TargetApiVersion } from "../../deps"
 import type { LomNode } from "../../lom/adapter"
 import { buildArrangementClipBlueprint, warpModeFromBlueprint } from "../../undo/blueprint"
@@ -66,8 +67,6 @@ async function recreateFromBlueprint(
         if (!(track instanceof MidiTrack)) {
             throw new BadRequestError("arrangement MidiClip requires MidiTrack")
         }
-        // withinTransaction のコールバックは同期でなければならない。生成の完了を待つ時点で
-        // トランザクションは閉じているため、属性の書き戻しは別トランザクションへまとめる。
         const created = await deps.context.withinTransaction(() =>
             track.createMidiClip(start, duration),
         )

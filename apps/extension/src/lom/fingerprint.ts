@@ -5,6 +5,7 @@ import {
     type Song,
     type Track,
 } from "@ableton-extensions/sdk"
+
 import type { TargetApiVersion } from "../deps"
 
 type V = TargetApiVersion
@@ -17,10 +18,6 @@ export type TrackFeature = {
     deviceCount: number
 }
 
-/**
- * 構造フィンガープリントの素。トラック構成・クリップ数・デバイス数・シーン/キュー数から成る。
- * tempo など可変プロパティは含めない（構造変更の検知に絞る）。
- */
 export type SetFeatures = {
     trackCount: number
     sceneCount: number
@@ -47,7 +44,6 @@ function trackKind(track: Track<V>): string {
     return "other"
 }
 
-/** SDK の Song から構造フィンガープリントの素を収集する。 */
 export function collectSetFeatures(song: Song<V>): SetFeatures {
     const tracks = song.tracks.map((track) => ({
         name: track.name,
@@ -64,7 +60,6 @@ export function collectSetFeatures(song: Song<V>): SetFeatures {
     }
 }
 
-/** 構造特徴から安定した短いダイジェスト（djb2, 8 桁 hex）を導出する。 */
 export function structureDigest(features: SetFeatures): string {
     const parts = [
         `t:${features.trackCount}`,
@@ -83,15 +78,10 @@ export function structureDigest(features: SetFeatures): string {
     return hash.toString(16).padStart(8, "0")
 }
 
-/**
- * SDK の Handle を JSON 直列化可能な表現へ変換する。
- * Handle.id は bigint のため、生のまま応答へ含めると JSON.stringify が TypeError を投げる。
- */
 export function serializeSongHandle(handle: { id: bigint }): string {
     return String(handle.id)
 }
 
-/** SDK から取得可能な接続先 Set の識別情報。 */
 export function setIdentity(context: ExtensionContext<V>): SetIdentity {
     const storage = context.environment.storageDirectory
     return {

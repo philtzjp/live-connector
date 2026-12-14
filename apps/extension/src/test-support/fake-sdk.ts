@@ -1,15 +1,3 @@
-/**
- * `@ableton-extensions/sdk` の実体（Live 実機依存）をロードせずに、instanceof 判定と
- * クラス継承関係だけを再現するフェイク。テストで `vi.mock("@ableton-extensions/sdk", ...)`
- * のファクトリからこのモジュールを返して使う。
- *
- * 継承関係は SDK typedoc に合わせる:
- *   Track ← MidiTrack / AudioTrack / ReturnTrack / MainTrack
- *   Clip ← MidiClip / AudioClip
- *   Device ← RackDevice ← DrumRack, Device ← Simpler
- *   Chain ← DrumChain
- */
-
 export class Song {}
 export class Track {}
 export class MidiTrack extends Track {}

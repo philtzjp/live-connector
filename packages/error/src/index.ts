@@ -1,10 +1,3 @@
-/**
- * エラー定義・共通エラーハンドリングの集約パッケージ。
- * 他パッケージは Error を直接 throw せず、ここで定義したエラーを使用する。
- *
- * HTTP 表現は RFC 9457 (Problem Details for HTTP APIs) に準拠する。
- */
-
 const ERROR_TYPE_BASE_URI = "urn:live-connector:error"
 
 export type ProblemDetails = {
@@ -39,11 +32,9 @@ export type AppErrorArgs = {
     status: number
     detail?: string
     metadata?: McpErrorMetadata | undefined
-    /** MCP 応答の機械可読コード。未指定時はクラス名から導出する。 */
     code?: string
 }
 
-/** すべてのアプリケーションエラーの基底。RFC 9457 の Problem Details に変換できる。 */
 export class AppError extends Error {
     readonly type: string
     readonly title: string
@@ -79,7 +70,6 @@ export class AppError extends Error {
     }
 }
 
-/** 環境変数・設定の不備。 */
 export class ConfigError extends AppError {
     constructor(detail: string) {
         super({
@@ -91,7 +81,6 @@ export class ConfigError extends AppError {
     }
 }
 
-/** 認証・認可失敗。 */
 export class AuthError extends AppError {
     constructor(detail = "Missing or invalid credentials") {
         super({
@@ -103,7 +92,6 @@ export class AuthError extends AppError {
     }
 }
 
-/** クライアント入力の不正。 */
 export class BadRequestError extends AppError {
     constructor(detail: string, metadata?: McpErrorMetadata) {
         super({
@@ -116,7 +104,6 @@ export class BadRequestError extends AppError {
     }
 }
 
-/** 対象オブジェクトが見つからない（ロケータ・クエリ解決失敗など）。 */
 export class NotFoundError extends AppError {
     constructor(detail: string, metadata?: McpErrorMetadata) {
         super({
@@ -129,7 +116,6 @@ export class NotFoundError extends AppError {
     }
 }
 
-/** 許可されていない HTTP メソッド。 */
 export class MethodNotAllowedError extends AppError {
     constructor(detail: string, metadata?: McpErrorMetadata) {
         super({
@@ -142,7 +128,6 @@ export class MethodNotAllowedError extends AppError {
     }
 }
 
-/** Hybrid Runtime（OSC・Transport・実時間レンダー）の機械可読エラーコード。 */
 export type HybridErrorCode =
     | "TRANSPORT_BUSY"
     | "ARRANGEMENT_NOT_ACTIVE"
@@ -165,7 +150,6 @@ export type HybridErrorCode =
     | "CAPTURE_CANCELLED"
     | "RECORDING_LIMIT_EXCEEDED"
 
-/** Hybrid Runtime のエラー。コードで失敗種別を機械可読に伝える。 */
 export class HybridError extends AppError {
     readonly code: HybridErrorCode
 
@@ -221,7 +205,6 @@ function appendMcpMetadata(target: McpError, metadata: McpErrorMetadata | undefi
     return target
 }
 
-/** 任意のエラー値を MCP ツール向けの簡潔な構造化エラーに正規化する。 */
 export function toMcpError(error: unknown): McpError {
     if (error instanceof AppError) {
         return appendMcpMetadata(
@@ -236,7 +219,6 @@ export function toMcpError(error: unknown): McpError {
     return { error: "internal_error", detail }
 }
 
-/** 任意のエラー値を Problem Details に正規化する。AppError 以外は 500 に丸める。 */
 export function toProblemDetails(error: unknown, instance?: string): ProblemDetails {
     if (error instanceof AppError) {
         return error.toProblemDetails(instance)

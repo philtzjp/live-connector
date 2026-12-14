@@ -1,6 +1,7 @@
 import type { Clip, MidiClip, NoteDescription } from "@ableton-extensions/sdk"
 import { BadRequestError } from "@live-connector/error"
 import { z } from "zod"
+
 import type { TargetApiVersion } from "../../deps"
 
 export const noteSchema = z.object({
@@ -18,15 +19,10 @@ export type NoteInput = z.infer<typeof noteSchema>
 
 type NoteStartTime = { startTime: number }
 
-/** クリップ相対のノート配置に使うクリップ長。ループ・内容窓を含む上限を採用し誤検出を避ける。 */
 export function clipNoteLength(clip: Clip<TargetApiVersion>): number {
     return Math.max(clip.duration, clip.loopEnd, clip.endMarker)
 }
 
-/**
- * クリップ相対座標 [0, clipLength) を外れるノートの index / startTime を返す。
- * ノートの startTime はクリップ相対拍。アレンジメント絶対拍を混入させると境界外になる。
- */
 export function findOutOfRangeNotes(
     notes: readonly NoteStartTime[],
     clipLength: number,
@@ -44,10 +40,6 @@ function collisionKey(note: { pitch: number; startTime: number }): string {
     return `${note.pitch}:${note.startTime}`
 }
 
-/**
- * 既存ノートへ入力ノートを追加する。同一 pitch かつ同一 startTime の衝突は入力側で置換する
- * （重複ノートの積み上げを避ける）。
- */
 export function mergeNotes(
     existing: readonly NoteDescription[],
     incoming: readonly NoteDescription[],
@@ -57,7 +49,6 @@ export function mergeNotes(
     return [...kept, ...incoming]
 }
 
-/** 指定範囲 [start, end)（クリップ相対拍）の startTime を持つノートを取り除く。 */
 export function clearNotesInRange(
     existing: readonly NoteDescription[],
     start: number,
@@ -105,19 +96,13 @@ export type NoteWriteParams = {
 
 export type NoteWritePlan = {
     summary: Record<string, unknown>
-    /** 適用時点の clip.notes から変換後ノート列を計算する（batch の逐次再解決に使う）。 */
     computeNextNotes: () => NoteDescription[]
 }
 
-/**
- * write_notes の検証と変換計画。単体ツールと batch ステップの両方がこれを通ることで
- * 入力検証を等価に保つ。summary の件数は計画時点の clip.notes に基づく。
- */
 export function planNoteWrite(
     clip: MidiClip<TargetApiVersion>,
     params: NoteWriteParams,
 ): NoteWritePlan {
-    // notes 省略（既定 []）+ mode 省略（既定 replace）の呼び出しが全ノート無言消去にならないようにする。
     if (params.mode !== "clear_range" && params.notes.length === 0) {
         throw new BadRequestError(
             `${params.tool_name}: ${params.mode} mode requires a non-empty notes array`,
@@ -140,8 +125,6 @@ export function planNoteWrite(
         )
     }
 
-    // startTime はクリップ内だが startTime + duration が末尾を超えるノートは受理し、件数を応答で申告する。
-    // （startTime 自体の境界検証と異なり、末尾に食い込む音価は打ち込みとして正当なため拒否しない。）
     const tail_overflow =
         params.mode === "clear_range"
             ? 0

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+
 import type { OscRoutingAdapter } from "../osc/routing"
 import { CaptureResolver } from "./resolver"
 

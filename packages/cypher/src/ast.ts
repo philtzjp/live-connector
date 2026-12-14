@@ -1,5 +1,3 @@
-/** Cypher サブセットの抽象構文木（AST）。SDK には依存しない純粋な構造。 */
-
 export type ScalarValue = string | number | boolean | null
 
 export type NodePattern = {
@@ -9,11 +7,8 @@ export type NodePattern = {
 }
 
 export type RelationshipPattern = {
-    /** `|` 区切りで複数指定可能なリレーションタイプ。 */
     types: string[]
-    /** 最小ホップ数（既定 1）。 */
     minHops: number
-    /** 最大ホップ数（既定 1。可変長時に拡張）。 */
     maxHops: number
 }
 
@@ -70,7 +65,6 @@ export type AggregateItem = {
     kind: "aggregate"
     func: AggregateFunc
     arg: AggregateArg
-    /** RETURN 行のキー・ORDER BY 参照に使う正規化した表記（例: "count(n)", "avg(n.pitch)", "count(*)"）。 */
     alias: string
 }
 
@@ -125,11 +119,8 @@ export type CreateNodePattern = NodePattern & {
 
 export type CreateStatement = {
     kind: "create"
-    /** MATCH 節が無い単独 CREATE は null。 */
     match: MatchClause | null
-    /** アンカー付き CREATE（(v)-[:REL]->(n:Label {...})）のアンカー変数。単独 CREATE は null。 */
     anchorVariable: string | null
-    /** アンカー付き CREATE のリレーションタイプ。単独 CREATE は null。 */
     relationshipType: string | null
     node: CreateNodePattern
 }
@@ -151,12 +142,10 @@ export type ReadStatement = {
     query: Query
 }
 
-/** CALL 手続きに渡せるリテラル引数。動的式・変数参照は受理しない。 */
 export type ProcedureArgument = ScalarValue
 
 export type CallStatement = {
     kind: "call"
-    /** 許可手続き名（例: "transport.play", "render.cancel"）。 */
     procedure: string
     args: ProcedureArgument[]
 }

@@ -1,4 +1,5 @@
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http"
+
 import type { Env } from "@live-connector/env"
 import {
     BadRequestError,
@@ -13,6 +14,7 @@ import {
     type StreamableHTTPServerTransportOptions,
 } from "@modelcontextprotocol/sdk/server/streamableHttp.js"
 import type { Transport } from "@modelcontextprotocol/sdk/shared/transport.js"
+
 import type { ServerDeps } from "../deps"
 import { collectSetFeatures, serializeSongHandle, structureDigest } from "../lom/fingerprint"
 import { SERVICE_VERSION } from "../version"
@@ -199,7 +201,6 @@ async function closeMcpSession(
     }
 }
 
-/** /health 応答のペイロードを構築する。songHandle は bigint を含むため文字列へ直列化する。 */
 export function buildHealthPayload(context: { deps: ServerDeps; log: Logger }): {
     status: string
     version: string
@@ -208,7 +209,6 @@ export function buildHealthPayload(context: { deps: ServerDeps; log: Logger }): 
     structure: { digest: string; songHandle: string } | null
 } {
     const tools = describeRegisteredTools(context.deps)
-    // 接続先 Set の構造変化を認証なしで外形検知できるよう、非 PII のダイジェストのみ載せる。
     let structure: { digest: string; songHandle: string } | null = null
     try {
         const song = context.deps.context.application.song
@@ -311,12 +311,6 @@ async function routeRequest(
     writeProblem(response, new NotFoundError(`Path "${path}" was not found`))
 }
 
-/**
- * Node.js 標準 http と SDK 同梱 StreamableHTTPServerTransport で MCP サーバーを起動する。
- *
- * - `/health`: 認証不要のヘルスチェック（draft-inadarei 準拠）。
- * - `/api/v1/mcp`: loopback Host / Origin 検証付きの MCP エンドポイント。
- */
 export function startMcpHttpServer(args: StartArgs): Promise<ServerInfo> {
     const context: RequestContext = { deps: args.deps, env: args.env, log: args.log }
 

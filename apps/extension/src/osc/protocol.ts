@@ -1,25 +1,11 @@
-/**
- * AbletonOSC の型付き endpoint 定義と応答の解釈。
- * 一次ソース: AbletonOSC `abletonosc/song.py` / `abletonosc/track.py`。
- *
- * 注意: track 系 getter の応答は先頭に track_index が付く（例: [index, value]）。
- * song 系 getter は値のみを返す。track index は `song.tracks`（通常トラック、返りトラックを除く）
- * の 0 始まり index に対応する。
- */
-
 import { BadRequestError } from "@live-connector/error"
+
 import type { OscArg, OscMessage } from "../types/hybrid"
 
-/** 録音先入力として選択する Resampling 候補名（英語表示）。 */
 export const RESAMPLING_INPUT_NAME = "Resampling"
 
-/**
- * LOM `current_monitoring_state` の Off 値。
- * 列挙値は Python API 側の表現であり、実機確認のうえ adapter 内に閉じ込める。
- */
 export const MONITOR_STATE_OFF = 2
 
-/** Song レベルの OSC endpoint。 */
 export const OSC_SONG_ENDPOINTS = {
     startPlaying: "/live/song/start_playing",
     stopPlaying: "/live/song/stop_playing",
@@ -45,7 +31,6 @@ export const OSC_SONG_ENDPOINTS = {
     setBackToArranger: "/live/song/set/back_to_arranger",
 } as const
 
-/** トラック単位の OSC endpoint。先頭引数にトラック index を取る。 */
 export const OSC_TRACK_ENDPOINTS = {
     getName: "/live/track/get/name",
     getArm: "/live/track/get/arm",
@@ -91,27 +76,22 @@ function toStringArgs(values: OscArg[]): string[] {
     return values.map((value) => (typeof value === "string" ? value : String(value)))
 }
 
-/** Song レベルの応答先頭値を数値として取り出す。 */
 export function expectSongNumber(message: OscMessage): number {
     return toNumber(message.args[0], message)
 }
 
-/** Song レベルの応答先頭値を真偽値として取り出す。 */
 export function expectSongBoolean(message: OscMessage): boolean {
     return toBoolean(message.args[0], message)
 }
 
-/** トラック応答（[index, value]）から値だけを数値として取り出す。 */
 export function expectTrackNumber(message: OscMessage): number {
     return toNumber(message.args[1], message)
 }
 
-/** トラック応答（[index, value]）から値だけを真偽値として取り出す。 */
 export function expectTrackBoolean(message: OscMessage): boolean {
     return toBoolean(message.args[1], message)
 }
 
-/** トラック応答（[index, value]）から値だけを文字列として取り出す。 */
 export function expectTrackString(message: OscMessage): string {
     const value = message.args[1]
     if (typeof value !== "string") {
@@ -120,22 +100,18 @@ export function expectTrackString(message: OscMessage): string {
     return value
 }
 
-/** トラック応答から index を除いた文字列引数リストを取り出す（routing 候補など）。 */
 export function expectTrackStringList(message: OscMessage): string[] {
     return toStringArgs(message.args.slice(1))
 }
 
-/** `/live/song/get/track_names` の応答（名前のみ）を取り出す。 */
 export function expectSongStringList(message: OscMessage): string[] {
     return toStringArgs(message.args)
 }
 
-/** `/live/track/get/send` の応答（[index, sendId, value]）から値を取り出す。 */
 export function expectSendNumber(message: OscMessage): number {
     return toNumber(message.args[2], message)
 }
 
-/** 候補名一覧から Resampling を解決する。見つからない場合は null。 */
 export function findResamplingCandidate(candidates: string[]): string | null {
     for (const candidate of candidates) {
         if (

@@ -3,6 +3,7 @@ import { parseQuery, selectNodes } from "@live-connector/cypher"
 import { BadRequestError, HybridError, toMcpError } from "@live-connector/error"
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js"
 import { z } from "zod"
+
 import type { ServerDeps, TargetApiVersion } from "../deps"
 import type { LomNode } from "../lom/adapter"
 import { createAdapterFromDeps } from "../lom/create-adapter"
@@ -253,7 +254,6 @@ async function runMainRender(
         }
     }
 
-    // 冪等性を計画検証より先に判定する。同じ requestId の再送は同じ job を返す。
     const existing = findRenderJobByRequest(params.requestId, set_id)
     if (existing !== undefined) {
         if (existing.startTime !== args.startTime || existing.endTime !== args.endTime) {

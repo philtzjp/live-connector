@@ -1,5 +1,6 @@
 import type { HybridError } from "@live-connector/error"
 import { afterEach, describe, expect, it } from "vitest"
+
 import type { MainRenderArgs } from "../types/hybrid"
 import {
     clearRenderPlansForTest,
@@ -61,7 +62,6 @@ describe("render plan", () => {
     })
 
     it("discards expired plans when a new plan is issued", async () => {
-        // 確定されなかった preview の計画が溜まり続けないことを確かめる。
         const stale = createRenderPlan({ setId: "set-a", args, ttlMs: 1 })
         expect(listRenderPlanIdsForTest()).toContain(stale.planId)
         await new Promise((resolve) => setTimeout(resolve, 5))

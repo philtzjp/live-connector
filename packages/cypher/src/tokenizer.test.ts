@@ -1,27 +1,28 @@
 import { describe, expect, it } from "vitest"
+
 import { tokenize } from "./tokenizer"
 
 describe("tokenize", () => {
     it("splits a full query into typed tokens", () => {
         const tokens = tokenize('MATCH (t:Track {name:"Drums"}) RETURN t.name LIMIT 5')
         expect(tokens.map((token) => token.type)).toEqual([
-            "keyword", // MATCH
-            "punct", // (
-            "identifier", // t
-            "punct", // :
-            "identifier", // Track
-            "punct", // {
-            "identifier", // name
-            "punct", // :
-            "string", // "Drums"
-            "punct", // }
-            "punct", // )
-            "keyword", // RETURN
-            "identifier", // t
-            "punct", // .
-            "identifier", // name
-            "keyword", // LIMIT
-            "number", // 5
+            "keyword",
+            "punct",
+            "identifier",
+            "punct",
+            "identifier",
+            "punct",
+            "identifier",
+            "punct",
+            "string",
+            "punct",
+            "punct",
+            "keyword",
+            "identifier",
+            "punct",
+            "identifier",
+            "keyword",
+            "number",
         ])
     })
 

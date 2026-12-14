@@ -32,6 +32,7 @@ import {
     propertiesForLabel,
     startable_labels,
 } from "@live-connector/lom-schema"
+
 import type { TargetApiVersion } from "../deps"
 import type { VirtualLabelSources, VirtualNode } from "./create-adapter"
 
@@ -49,7 +50,6 @@ const VALID_RELATIONSHIP_TYPES = new Set(
 const startable_label_hint = startable_labels.join(", ")
 const unusable_start_label_hint =
     "Start from one of the valid start labels, then expand with relationships to reach Note, Parameter, ClipSlot, Mixer, Chain or TakeLane."
-// 同じ関係型が複数の from ラベルを持つ（HAS_DEVICE は Track と Chain）ため重複を除く。
 const valid_relationship_types = [
     ...new Set(LOM_SCHEMA.relationships.map((relationship) => relationship.type)),
 ]
@@ -106,7 +106,6 @@ function objectNode(value: DataModelObject<V>, label: string, index: number | nu
     return { type: "object", label, value, index }
 }
 
-/** Cypher 評価器の GraphAdapter を LOM（Ableton SDK）に束ねる実装。 */
 export class LomGraphAdapter implements GraphAdapter<LomNode> {
     private readonly context: ExtensionContext<V>
     private readonly virtual_sources: VirtualLabelSources
@@ -182,60 +181,56 @@ export class LomGraphAdapter implements GraphAdapter<LomNode> {
         }
         if (label === "WriteEvent") {
             const events = await this.virtual_sources.listWriteEvents()
-            return events.map(
-                (event): VirtualNode => ({
-                    type: "virtual",
-                    label: "WriteEvent",
+            return events.map((event): VirtualNode => ({
+                type: "virtual",
+                label: "WriteEvent",
+                id: event.id,
+                properties: {
                     id: event.id,
-                    properties: {
-                        id: event.id,
-                        time: event.time,
-                        kind: event.kind,
-                        statement: event.statement,
-                        undoable: event.undoable,
-                        status: event.status,
-                    },
-                }),
-            )
+                    time: event.time,
+                    kind: event.kind,
+                    statement: event.statement,
+                    undoable: event.undoable,
+                    status: event.status,
+                },
+            }))
         }
         if (label === "RenderJob") {
             const jobs = await this.virtual_sources.listRenderJobs()
-            return jobs.map(
-                (job): VirtualNode => ({
-                    type: "virtual",
-                    label: "RenderJob",
+            return jobs.map((job): VirtualNode => ({
+                type: "virtual",
+                label: "RenderJob",
+                id: job.id,
+                properties: {
                     id: job.id,
-                    properties: {
-                        id: job.id,
-                        status: job.status,
-                        source: job.source,
-                        method: job.method,
-                        phase: job.phase,
-                        audioStatus: job.audioStatus,
-                        cleanupStatus: job.cleanupStatus,
-                        startTime: job.startTime,
-                        endTime: job.endTime,
-                        duration: job.duration,
-                        ...(job.durationSeconds !== undefined
-                            ? { durationSeconds: job.durationSeconds }
-                            : {}),
-                        ...(job.filePath !== undefined ? { filePath: job.filePath } : {}),
-                        ...(job.error !== undefined ? { error: job.error } : {}),
-                        ...(job.progressCurrentBeat !== undefined
-                            ? { progressCurrentBeat: job.progressCurrentBeat }
-                            : {}),
-                        ...(job.progressEndBeat !== undefined
-                            ? { progressEndBeat: job.progressEndBeat }
-                            : {}),
-                        ...(job.progressFraction !== undefined
-                            ? { progressFraction: job.progressFraction }
-                            : {}),
-                        ...(job.captureTrackRetained !== undefined
-                            ? { captureTrackRetained: job.captureTrackRetained }
-                            : {}),
-                    },
-                }),
-            )
+                    status: job.status,
+                    source: job.source,
+                    method: job.method,
+                    phase: job.phase,
+                    audioStatus: job.audioStatus,
+                    cleanupStatus: job.cleanupStatus,
+                    startTime: job.startTime,
+                    endTime: job.endTime,
+                    duration: job.duration,
+                    ...(job.durationSeconds !== undefined
+                        ? { durationSeconds: job.durationSeconds }
+                        : {}),
+                    ...(job.filePath !== undefined ? { filePath: job.filePath } : {}),
+                    ...(job.error !== undefined ? { error: job.error } : {}),
+                    ...(job.progressCurrentBeat !== undefined
+                        ? { progressCurrentBeat: job.progressCurrentBeat }
+                        : {}),
+                    ...(job.progressEndBeat !== undefined
+                        ? { progressEndBeat: job.progressEndBeat }
+                        : {}),
+                    ...(job.progressFraction !== undefined
+                        ? { progressFraction: job.progressFraction }
+                        : {}),
+                    ...(job.captureTrackRetained !== undefined
+                        ? { captureTrackRetained: job.captureTrackRetained }
+                        : {}),
+                },
+            }))
         }
         if (label === "Transport") {
             const transport = await this.virtual_sources.readTransport()
@@ -402,8 +397,6 @@ export class LomGraphAdapter implements GraphAdapter<LomNode> {
         ) {
             return raw
         }
-        // SDK が bigint を返すプロパティ（Handle.id 由来の値など）は数値へ正規化する。
-        // null へ落とすと値そのものが失われるため、直列化と同じ規則で変換する。
         if (typeof raw === "bigint") {
             return bigintToJsonValue(raw)
         }

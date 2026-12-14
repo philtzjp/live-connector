@@ -1,0 +1,190 @@
+{
+  "kind": "health",
+  "scope_reasons": [
+    "production"
+  ],
+  "finding_counts": {
+    "apps/extension/package.ts": {
+      "crap_high": {
+        "count": 1
+      }
+    },
+    "apps/extension/src/lom/adapter.ts": {
+      "complexity_critical": {
+        "count": 2
+      },
+      "complexity_high": {
+        "count": 1
+      },
+      "crap_critical": {
+        "count": 2
+      },
+      "crap_high": {
+        "count": 1
+      },
+      "crap_moderate": {
+        "count": 2
+      }
+    },
+    "apps/extension/src/render/artifacts.ts": {
+      "complexity_high": {
+        "count": 1
+      },
+      "crap_high": {
+        "count": 1
+      },
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "apps/extension/src/render/capture-state.ts": {
+      "complexity_moderate": {
+        "count": 1
+      }
+    },
+    "apps/extension/src/render/resampling.ts": {
+      "complexity_high": {
+        "count": 1
+      },
+      "crap_high": {
+        "count": 1
+      }
+    },
+    "apps/extension/src/test-support/fake-osc.ts": {
+      "complexity_critical": {
+        "count": 1
+      },
+      "crap_critical": {
+        "count": 1
+      }
+    },
+    "apps/extension/src/tools/do/arrangement-edit.ts": {
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "apps/extension/src/tools/do/copy.ts": {
+      "complexity_high": {
+        "count": 1
+      }
+    },
+    "apps/extension/src/tools/do/create.ts": {
+      "complexity_critical": {
+        "count": 2
+      },
+      "crap_critical": {
+        "count": 2
+      }
+    },
+    "apps/extension/src/tools/do/delete.ts": {
+      "complexity_critical": {
+        "count": 1
+      },
+      "complexity_high": {
+        "count": 1
+      },
+      "complexity_moderate": {
+        "count": 1
+      },
+      "crap_critical": {
+        "count": 1
+      },
+      "crap_moderate": {
+        "count": 2
+      }
+    },
+    "apps/extension/src/tools/do/set.ts": {
+      "complexity_critical": {
+        "count": 1
+      },
+      "complexity_high": {
+        "count": 1
+      },
+      "crap_critical": {
+        "count": 1
+      },
+      "crap_high": {
+        "count": 1
+      },
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "apps/extension/src/tools/render.ts": {
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "apps/extension/src/tools/undo.ts": {
+      "complexity_moderate": {
+        "count": 1
+      },
+      "crap_moderate": {
+        "count": 3
+      }
+    },
+    "apps/extension/src/undo/locate.ts": {
+      "complexity_moderate": {
+        "count": 2
+      }
+    },
+    "apps/extension/src/undo/recreate.ts": {
+      "complexity_moderate": {
+        "count": 1
+      }
+    },
+    "apps/extension/src/undo/restore.ts": {
+      "complexity_moderate": {
+        "count": 1
+      }
+    },
+    "packages/cypher/src/evaluator.ts": {
+      "complexity_critical": {
+        "count": 1
+      },
+      "complexity_high": {
+        "count": 3
+      },
+      "crap_critical": {
+        "count": 1
+      },
+      "crap_high": {
+        "count": 3
+      },
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "packages/cypher/src/parser.ts": {
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "packages/cypher/src/tokenizer.ts": {
+      "complexity_critical": {
+        "count": 1
+      },
+      "crap_critical": {
+        "count": 1
+      }
+    },
+    "packages/error/src/index.ts": {
+      "crap_moderate": {
+        "count": 1
+      }
+    }
+  },
+  "runtime_coverage_findings": [],
+  "target_keys": [
+    "apps/extension/src/tools/do/structure.ts:dead code",
+    "apps/extension/src/lom/adapter.ts:complexity",
+    "apps/extension/src/test-support/fake-live.ts:dead code",
+    "apps/extension/src/tools/do/create.ts:complexity",
+    "apps/extension/src/render/journal.ts:dead code",
+    "apps/extension/src/tools/do/delete.ts:complexity",
+    "apps/extension/src/tools/do/set.ts:complexity",
+    "packages/cypher/src/tokenizer.ts:complexity",
+    "apps/extension/src/tools/do/copy.ts:complexity",
+    "packages/cypher/src/evaluator.ts:complexity"
+  ]
+}

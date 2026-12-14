@@ -1,8 +1,3 @@
-/**
- * LOM（Live Object Model）をプロパティグラフとして記述するためのスキーマ型。
- * この定義は `schema` MCP ツールと、将来の Cypher クエリプランナの単一の正本となる。
- */
-
 export type PropertyType = "number" | "string" | "boolean" | "number[]" | "string[]" | "enum"
 
 export type PropertyAccess = "r" | "rw"
@@ -11,16 +6,13 @@ export type PropertyDef = {
     name: string
     type: PropertyType
     access: PropertyAccess
-    /** type が "enum" の場合の取りうる値。 */
     enumValues?: string[]
     description?: string
 }
 
 export type NodeLabelDef = {
     label: string
-    /** 継承元ラベル（プロパティを引き継ぐ）。 */
     extends?: string
-    /** 抽象ラベル（直接インスタンス化されず、サブタイプ全体にマッチする）。 */
     abstract?: boolean
     properties: PropertyDef[]
     description?: string
@@ -30,21 +22,15 @@ export type RelationshipDef = {
     type: string
     from: string
     to: string
-    /** 親から見て複数の子を持つか（true なら配列）。 */
     array: boolean
     description?: string
 }
 
 export type ProcedureDef = {
-    /** 手続き名（例: "transport.seek"）。 */
     name: string
-    /** 引数の型付きシグネチャ（例: "beats:number"）。 */
     args: string
-    /** 実行時の副作用種別。 */
     effect: "runtime" | "write"
-    /** undo 可否。"none" は undo ログに載らない。 */
     undoable: "none"
-    /** confirm:true が必須か。 */
     requiresConfirm: boolean
 }
 

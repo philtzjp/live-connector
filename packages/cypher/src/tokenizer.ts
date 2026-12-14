@@ -57,7 +57,6 @@ function isDigit(ch: string): boolean {
     return ch >= "0" && ch <= "9"
 }
 
-/** Cypher サブセットの入力をトークン列に分解する。 */
 export function tokenize(input: string): Token[] {
     const tokens: Token[] = []
     const length = input.length

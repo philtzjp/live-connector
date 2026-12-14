@@ -1,14 +1,9 @@
-/**
- * Transport（再生・停止・シーク・録音モード・loop/punch）の型付き操作。
- * 設定系は送信後に読み戻して確認し、不一致は OSC_WRITE_UNCERTAIN とする。
- */
-
 import { HybridError } from "@live-connector/error"
+
 import type { OscClient } from "./client"
 import { expectSongBoolean, expectSongNumber, OSC_SONG_ENDPOINTS } from "./protocol"
 import { converge, convergeNumber } from "./verify"
 
-/** Transport のスナップショット。observedAt で鮮度を示す。 */
 export type TransportState = {
     isPlaying: boolean
     currentSongTime: number
@@ -23,7 +18,6 @@ export type TransportState = {
     observedAt: string
 }
 
-/** OSC 経由の Transport 操作。プレビューでは一切呼び出さない。 */
 export class OscTransportAdapter {
     private readonly client: OscClient
 
@@ -79,7 +73,6 @@ export class OscTransportAdapter {
         return expectSongNumber(await this.client.request(OSC_SONG_ENDPOINTS.getTempo))
     }
 
-    /** AbletonOSC が応答するかを 1 回だけ確認する（再送なし）。 */
     async ping(): Promise<number> {
         return expectSongNumber(
             await this.client.request(OSC_SONG_ENDPOINTS.getTempo, [], { retries: 0 }),
@@ -90,17 +83,14 @@ export class OscTransportAdapter {
         return expectSongBoolean(await this.client.request(OSC_SONG_ENDPOINTS.getIsPlaying))
     }
 
-    /** 再生開始。応答がないため送信のみ。呼び出し側が isPlaying を確認する。 */
     play(): void {
         this.client.send(OSC_SONG_ENDPOINTS.startPlaying)
     }
 
-    /** 停止。応答がないため送信のみ。 */
     stop(): void {
         this.client.send(OSC_SONG_ENDPOINTS.stopPlaying)
     }
 
-    /** 再生位置を拍で設定し、読み戻して収束を確認する。 */
     async seek(beats: number): Promise<void> {
         this.client.send(OSC_SONG_ENDPOINTS.setCurrentSongTime, [beats])
         await convergeNumber(() => this.readCurrentSongTime(), beats, "current_song_time")
@@ -171,12 +161,10 @@ export class OscTransportAdapter {
         )
     }
 
-    /** 再生中になるまでポーリングする。タイムアウト時は OSC_WRITE_UNCERTAIN。 */
     async waitForPlaying(timeout_ms: number): Promise<void> {
         await this.waitFor(() => this.readIsPlaying(), timeout_ms, "playing")
     }
 
-    /** 停止するまでポーリングする。 */
     async waitForStopped(timeout_ms: number): Promise<void> {
         await this.waitFor(async () => !(await this.readIsPlaying()), timeout_ms, "stopped")
     }

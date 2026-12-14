@@ -1,7 +1,9 @@
 import { appendFile, mkdir, readFile, writeFile } from "node:fs/promises"
 import path from "node:path"
+
 import { ConfigError } from "@live-connector/error"
 import { stringifyJson } from "@live-connector/json"
+
 import type { ServerDeps } from "../deps"
 import type { UndoLogEntry } from "./types"
 
@@ -96,7 +98,6 @@ export async function markEntryUndone(deps: ServerDeps, write_id: string): Promi
     return updated
 }
 
-/** WriteEvent 仮想ラベル照会用。 */
 export async function listWriteEventsForQuery(deps: ServerDeps): Promise<UndoLogEntry[]> {
     return readAllEntries(deps)
 }

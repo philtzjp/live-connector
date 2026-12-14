@@ -1,10 +1,5 @@
-/**
- * トラックの routing / monitoring / arm / send を OSC で操作する adapter。
- * 設定系は送信後に読み戻して確認する（AbletonOSC の routing setter は候補が見つからない場合
- * 例外ではなくログのみになるため、送信成功を設定成功と見なさない）。
- */
-
 import { HybridError, NotFoundError } from "@live-connector/error"
+
 import type { OscClient } from "./client"
 import {
     expectSendNumber,
@@ -17,7 +12,6 @@ import {
 } from "./protocol"
 import { converge, convergeNumber } from "./verify"
 
-/** OSC 経由のトラック操作。 */
 export class OscRoutingAdapter {
     private readonly client: OscClient
 
@@ -25,13 +19,11 @@ export class OscRoutingAdapter {
         this.client = client
     }
 
-    /** 通常トラックの名前一覧を取得する（返りトラックは含まれない）。 */
     async listTrackNames(): Promise<string[]> {
         const message = await this.client.request(OSC_SONG_ENDPOINTS.getTrackNames)
         return message.args.map((arg) => (typeof arg === "string" ? arg : String(arg)))
     }
 
-    /** 一意名がちょうど 1 件だけ存在する場合にその index を返す。 */
     async findTrackIndexByUniqueName(unique_name: string): Promise<number> {
         const names = await this.listTrackNames()
         const matches: number[] = []
@@ -123,7 +115,6 @@ export class OscRoutingAdapter {
         return expectTrackBoolean(await this.client.request(OSC_TRACK_ENDPOINTS.getArm, [index]))
     }
 
-    /** 再生中の Session clip slot index。再生していなければ -1。 */
     async getPlayingSlotIndex(index: number): Promise<number> {
         return expectTrackNumber(
             await this.client.request(OSC_TRACK_ENDPOINTS.getPlayingSlotIndex, [index]),

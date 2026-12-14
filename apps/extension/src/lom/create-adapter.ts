@@ -1,5 +1,6 @@
 import type { ExtensionContext } from "@ableton-extensions/sdk"
 import type { ScalarValue } from "@live-connector/cypher"
+
 import type { ServerDeps, TargetApiVersion } from "../deps"
 import { listRenderJobs } from "../render/jobs"
 import { listWriteEventsForQuery } from "../undo/log"
@@ -39,7 +40,6 @@ export type VirtualLabelSources = {
         }[]
     >
     listRenderJobs: () => Promise<RenderJobSummary[]>
-    /** OSC 未接続・状態取得失敗時は null（古い値を現在値として返さない）。 */
     readTransport: () => Promise<TransportSummary | null>
 }
 

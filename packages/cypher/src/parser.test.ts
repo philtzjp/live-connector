@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+
 import { parseQuery } from "./parser"
 
 describe("parseQuery", () => {
@@ -40,7 +41,6 @@ describe("parseQuery", () => {
             "MATCH (n:Note) WHERE n.pitch >= 60 AND n.velocity > 100 OR NOT n.muted = true RETURN n",
         )
         expect(query.where?.kind).toBe("logical")
-        // OR is the lowest-precedence root operator.
         expect(query.where).toMatchObject({ kind: "logical", operator: "OR" })
     })
 

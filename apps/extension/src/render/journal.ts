@@ -1,11 +1,8 @@
-/**
- * Main 録音ジョブの永続 journal。クラッシュ後に未完了ジョブの復旧情報を提示する。
- * 破壊的な段階へ進む前に、復旧に必要な記録を確定する。
- */
-
 import { mkdir, readdir, readFile, rename, rm, writeFile } from "node:fs/promises"
 import path from "node:path"
+
 import { HybridError } from "@live-connector/error"
+
 import type { ServerDeps } from "../deps"
 import type { CaptureJournal } from "../types/hybrid"
 
@@ -31,7 +28,6 @@ function journalFilePath(deps: ServerDeps, job_id: string): string {
     return path.join(journalDirectory(deps, job_id), JOURNAL_FILE_NAME)
 }
 
-/** journal を原子的に更新する。 */
 export async function writeJournal(deps: ServerDeps, journal: CaptureJournal): Promise<void> {
     const directory = journalDirectory(deps, journal.jobId)
     await mkdir(directory, { recursive: true })
@@ -56,7 +52,6 @@ export async function readJournal(
     }
 }
 
-/** 未完了の journal を列挙する（クラッシュ後の提示用）。 */
 export async function listJournals(deps: ServerDeps): Promise<CaptureJournal[]> {
     let entries: string[]
     try {

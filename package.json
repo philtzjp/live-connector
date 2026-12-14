@@ -3,10 +3,24 @@
     "version": "0.0.0",
     "private": true,
     "license": "MIT",
-    "packageManager": "pnpm@12.29.0",
     "type": "module",
-    "engines": {
-        "node": ">=24.16.0"
+    "scripts": {
+        "skills": "DISABLE_TELEMETRY=1 vp dlx skills add philtzjp/skills -a claude-code -a codex -a cursor -s github -s japanese -s monorepo -s conventions -y",
+        "postinstall": "[ -n \"$CI\" ] || [ ! -e .git ] || pnpm run skills || true",
+        "build": "vp run -r build",
+        "package": "vp run --filter @live-connector/extension package",
+        "typecheck": "vp run -r typecheck",
+        "test": "vp run -r test",
+        "prepare": "vp config"
+    },
+    "devDependencies": {
+        "@startingpoint/config": "https://github.com/philtzjp/startingpoint/releases/download/v0.2.1/startingpoint-config-0.2.1.tgz",
+        "@types/node": "^26.0.1",
+        "eslint-plugin-no-comments": "1.2.1",
+        "fallow": "3.43.2",
+        "fallow-type-aware": "3.43.2",
+        "typescript": "^6.0.3",
+        "vite-plus": "1.7.0"
     },
     "devEngines": {
         "packageManager": {
@@ -15,20 +29,8 @@
             "onFail": "download"
         }
     },
-    "scripts": {
-        "skills": "DISABLE_TELEMETRY=1 vp dlx skills add philtzjp/skills -a claude-code -a codex -a cursor -s github -s japanese -s monorepo -s conventions -y",
-        "postinstall": "[ -n \"$CI\" ] || [ ! -e .git ] || pnpm run skills || true",
-        "build": "turbo run build",
-        "package": "turbo run package",
-        "typecheck": "turbo run typecheck",
-        "test": "turbo run test",
-        "format": "biome format --write .",
-        "lint": "biome check ."
+    "engines": {
+        "node": ">=24.16.0"
     },
-    "devDependencies": {
-        "@biomejs/biome": "^2.5.1",
-        "@types/node": "^26.0.1",
-        "turbo": "^2.10.0",
-        "typescript": "^6.0.3"
-    }
+    "packageManager": "pnpm@12.29.0"
 }

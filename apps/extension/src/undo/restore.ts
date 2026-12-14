@@ -2,6 +2,7 @@ import type { NoteDescription } from "@ableton-extensions/sdk"
 import { MidiClip } from "@ableton-extensions/sdk"
 import type { ScalarValue } from "@live-connector/cypher"
 import { NotFoundError } from "@live-connector/error"
+
 import type { ServerDeps, TargetApiVersion } from "../deps"
 import { LomGraphAdapter, type LomNode } from "../lom/adapter"
 import { objectIdentity } from "./identity"
@@ -19,7 +20,6 @@ function isScalar(value: unknown): value is ScalarValue {
     )
 }
 
-/** identity 照合で旧プロパティを書き戻す。 */
 export async function applySetPropertiesInverse(
     deps: ServerDeps,
     adapter: LomGraphAdapter,

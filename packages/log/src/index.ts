@@ -1,10 +1,3 @@
-/**
- * ログ実装の集約パッケージ。他パッケージは独自にロガーを生成しない。
- *
- * Extension は Node.js プロセスとして動作し、標準出力は Live の Max Window に表示される。
- * 構造化フィールドを 1 行 JSON として付随させる。
- */
-
 import { stringifyJson } from "@live-connector/json"
 
 export type LogLevel = "debug" | "info" | "warn" | "error"
@@ -33,12 +26,6 @@ function formatLine(scope: string, level: LogLevel, message: string, fields?: Lo
     return `${head} ${stringifyJson(fields)}`
 }
 
-/**
- * スコープ名付きロガーを生成する。
- *
- * @param scope - 発生源を示す短い識別子（例: "extension", "mcp"）。
- * @param min_level - 出力する最小レベル。既定は "info"。
- */
 export function createLogger(scope: string, min_level: LogLevel = "info"): Logger {
     const threshold = LEVEL_ORDER[min_level]
 

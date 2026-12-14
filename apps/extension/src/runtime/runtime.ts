@@ -1,12 +1,7 @@
-/**
- * Shared Hybrid Runtime。activation 単位の singleton として生成し、
- * OSC 接続・Transport / routing adapter・lock・resolver を保持する。
- * HTTP リクエスト単位や MCP セッション単位で socket を bind しない。
- */
-
 import type { Env } from "@live-connector/env"
 import { HybridError } from "@live-connector/error"
 import type { Logger } from "@live-connector/log"
+
 import { createDgramTransport, OscClient, type OscDatagramTransport } from "../osc/client"
 import { OscRoutingAdapter } from "../osc/routing"
 import { OscTransportAdapter } from "../osc/transport"
@@ -20,15 +15,12 @@ import {
 import { RuntimeLocks } from "./locks"
 import { CaptureResolver } from "./resolver"
 
-/** OSC トランスポートの生成を差し替えるためのフック（テスト用）。 */
 export type RuntimeOptions = {
     transportFactory?: (settings: OscSettings, log: Logger) => OscDatagramTransport
 }
 
-/** ハンドシェイク結果をキャッシュする時間。 */
 const OSC_PROBE_TTL_MS = 5_000
 
-/** activation 単位で共有する Hybrid Runtime。 */
 export class HybridRuntime {
     readonly settings: OscSettings
     readonly locks: RuntimeLocks
@@ -59,10 +51,6 @@ export class HybridRuntime {
         }
     }
 
-    /**
-     * OSC を起動する。OSC 無効・接続失敗でも例外を投げず、capabilities へ理由を残す。
-     * 従来の SDK 機能は OSC 未接続でも動作する。
-     */
     async start(): Promise<void> {
         if (this.started) {
             return
@@ -105,10 +93,6 @@ export class HybridRuntime {
         }
     }
 
-    /**
-     * AbletonOSC が応答するかを確認する。結果は短時間キャッシュする。
-     * ソケットが bind できても AbletonOSC が無応答なら connected にしない。
-     */
     async refreshOscStatus(force = false): Promise<void> {
         if (this.client === null || this.transport_adapter === null) {
             this.osc_connected = false
@@ -132,7 +116,6 @@ export class HybridRuntime {
         }
     }
 
-    /** listener と socket を解放する。 */
     async dispose(): Promise<void> {
         if (this.client !== null) {
             await this.client.stop()
@@ -173,7 +156,6 @@ export class HybridRuntime {
         return this.env.LIVE_CONNECTOR_PLAN_TTL_MS
     }
 
-    /** Transport adapter を返す。未接続なら OSC_UNAVAILABLE。 */
     requireTransport(): OscTransportAdapter {
         if (!this.osc_connected || this.transport_adapter === null) {
             throw new HybridError(
@@ -184,7 +166,6 @@ export class HybridRuntime {
         return this.transport_adapter
     }
 
-    /** Routing adapter を返す。未接続なら OSC_UNAVAILABLE。 */
     requireRouting(): OscRoutingAdapter {
         if (!this.osc_connected || this.routing_adapter === null) {
             throw new HybridError(
@@ -195,7 +176,6 @@ export class HybridRuntime {
         return this.routing_adapter
     }
 
-    /** Capture resolver を返す。未接続なら OSC_UNAVAILABLE。 */
     requireResolver(): CaptureResolver {
         if (!this.osc_connected || this.capture_resolver === null) {
             throw new HybridError(

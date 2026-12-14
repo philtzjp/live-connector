@@ -1,11 +1,7 @@
 import type { Row } from "@live-connector/cypher"
 
-/** LIMIT 省略時にサーバー側で適用する既定の行数上限。 */
 export const DEFAULT_ROW_LIMIT = 500
 
-/**
- * 明示 LIMIT にも適用する絶対上限。
- */
 export const MAX_ROW_LIMIT = 2000
 
 export type QueryResult = {

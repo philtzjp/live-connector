@@ -1,5 +1,6 @@
 import { query_contract } from "@live-connector/lom-schema"
 import { describe, expect, it, vi } from "vitest"
+
 import type { ServerDeps } from "../deps"
 import { FakeMcpServer } from "../test-support/fake-server"
 

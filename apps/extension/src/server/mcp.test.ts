@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest"
+
 import type { ServerDeps } from "../deps"
 
 vi.mock("@ableton-extensions/sdk", () => import("../test-support/fake-sdk"))

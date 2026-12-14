@@ -1,4 +1,5 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js"
+
 import type { ServerDeps } from "../deps"
 import { registerDoTool } from "../tools/do"
 import { registerMetaTool } from "../tools/meta"
@@ -7,7 +8,6 @@ import { registerUndoTool } from "../tools/undo"
 import { SERVICE_VERSION } from "../version"
 import { withToolAnnotations } from "./annotations"
 
-/** initialize 応答でクライアントへ配布する運用規約の要約。 */
 const SERVER_INSTRUCTIONS = `live-connector controls an Ableton Live Set as a property graph over the Live Object Model (LOM).
 
 Recommended flow: (1) meta — schema, grammar contract, capabilities, examples, overview; (2) do read — MATCH ... RETURN; (3) do write — MATCH ... SET / CREATE / DELETE / COPY (preview:true first); (4) do call — CALL transport.play() / transport.stop() / transport.seek(<beats>) / render.cancel(<jobId>); (5) render — bounce audio; (6) undo — revert writes.
@@ -20,7 +20,6 @@ render modes: select (AudioTrack Pre-FX, unchanged default) and source:"main" (r
 
 Guardrails: writes return diffs only; zero matches return {status:"no_match"} (not an error). undoable partial/none writes need confirm:true. do read without LIMIT truncates at 500 rows. undo applies to do writes only (not undo itself). Virtual labels WriteEvent, RenderJob and Transport are query-only; Transport returns no rows when AbletonOSC is not connected.`
 
-/** 登録ツール構成のサマリ。/health で稼働ホストのツール構成を外形確認するために使う。 */
 export type RegisteredToolsSummary = {
     count: number
     digest: string

@@ -8,10 +8,6 @@ export type FakeNode = {
     edges: Record<string, number[]>
 }
 
-/**
- * SDK に依存しないインメモリのフェイク GraphAdapter。
- * `subtypes[abstract] = [concrete, ...]` で抽象ラベルのマッチを表現する。
- */
 export class FakeGraph implements GraphAdapter<FakeNode> {
     constructor(
         private readonly nodes: FakeNode[],

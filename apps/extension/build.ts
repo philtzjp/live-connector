@@ -1,12 +1,12 @@
 import * as fs from "node:fs"
+
 import * as esbuild from "esbuild"
+
 import type { ExtensionManifest } from "./src/types/manifest"
 
 const manifest = JSON.parse(fs.readFileSync("manifest.json", "utf8")) as ExtensionManifest
 const production = process.argv.includes("--production")
 
-// バージョンの正本はリポジトリルートの VERSION。manifest.json / package.json と一致していることを
-// 検証し、値をバンドルへ注入する（http.ts / mcp.ts の手書きリテラルを排除する）。
 const version = fs.readFileSync("../../VERSION", "utf8").trim()
 const packageVersion = (
     JSON.parse(fs.readFileSync("package.json", "utf8")) as { version?: unknown }
@@ -22,9 +22,6 @@ if (packageVersion !== version) {
     )
 }
 
-// Extension Host の VM コンテキストには AbortSignal などの Web globals が存在しない。
-// ただし Host 外側の Node ランタイムには存在するため、どのモジュール初期化よりも先に
-// banner で外側の globalThis からコピーする（inject では undici 読み込み順に間に合わない）。
 const globalsBanner = `(function(){
   var g = globalThis;
   function set(n, v){ if (g[n] === undefined && v !== undefined) g[n] = v; }
@@ -67,14 +64,8 @@ await esbuild.build({
     bundle: true,
     format: "cjs",
     platform: "node",
-    // vm コンテキストに欠けている Web 標準グローバルを他モジュールより先に補う。
-    // banner: require で取れる Node 組み込み系（最先頭で確実に実行）。
-    // inject: undici 由来（Request/Response/Headers 等、bundle 同梱）。
     banner: { js: globalsBanner },
     inject: ["src/polyfill.ts"],
-    // Extension Host は bundle を vm コンテキストで評価する。
-    // - `global` が無いため globalThis に置換。
-    // - 動的 import() は vm で使えない（callback 未指定エラー）ため require ベースへ変換。
     define: { global: "globalThis", __LIVE_CONNECTOR_VERSION__: JSON.stringify(version) },
     supported: { "dynamic-import": false },
     sourcesContent: false,

@@ -1,12 +1,3 @@
-/**
- * 環境変数の集約パッケージ。`process.env` を直接参照するのはこのパッケージのみ。
- *
- * - host は loopback のみを許可し、ローカル MCP サーバーを外部ネットワークへ公開しない。
- * - port は仕様上の既定値を明示的な default として与える。
- * - OSC（AbletonOSC）は既定で無効。有効時も loopback host のみを受け付ける。
- * - 録音長・生成量の上限は仕様として既定値を持ち、無期限録音は受理しない。
- */
-
 import { ConfigError } from "@live-connector/error"
 import { z } from "zod"
 
@@ -84,9 +75,6 @@ const env_schema = z.object({
 
 export type Env = z.infer<typeof env_schema>
 
-/**
- * `process.env` を検証して型付き Env を返す。必須値の欠落・不正時は ConfigError を投げる。
- */
 export function loadEnv(source: NodeJS.ProcessEnv = process.env): Env {
     const parsed = env_schema.safeParse(source)
     if (!parsed.success) {

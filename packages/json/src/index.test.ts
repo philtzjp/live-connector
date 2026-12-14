@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+
 import { bigintToJsonValue, jsonReplacer, stringifyJson } from "./index"
 
 describe("bigintToJsonValue", () => {

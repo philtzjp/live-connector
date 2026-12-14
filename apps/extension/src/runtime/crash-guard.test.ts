@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest"
+
 import { installCrashGuard } from "./crash-guard"
 
 type CapturedLog = { message: string; fields?: Record<string, unknown> }

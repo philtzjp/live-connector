@@ -11,6 +11,7 @@ import { toMcpError } from "@live-connector/error"
 import { EXAMPLE_QUERIES, LOM_SCHEMA, query_contract } from "@live-connector/lom-schema"
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js"
 import { z } from "zod"
+
 import type { ServerDeps, TargetApiVersion } from "../deps"
 import { collectSetFeatures, setIdentity, structureDigest } from "../lom/fingerprint"
 import { SERVICE_VERSION } from "../version"

@@ -1,10 +1,5 @@
-/**
- * Main 録音が変更する設定の before 値の取得と復旧。
- * 復旧は before 値と「自分が設定した値」を比較し、ユーザー操作で別の値になっている場合は
- * 無条件に上書きせず競合として報告する。
- */
-
 import type { Logger } from "@live-connector/log"
+
 import type { OscTransportAdapter } from "../osc/transport"
 import type { AppliedSetting, CaptureBeforeState } from "../types/hybrid"
 
@@ -13,7 +8,6 @@ export type RestoreOutcome = {
     unrecovered: string[]
 }
 
-/** 録音前に変更対象となり得る設定のスナップショットを取る。 */
 export async function captureBeforeState(
     transport: OscTransportAdapter,
 ): Promise<CaptureBeforeState> {
@@ -46,7 +40,6 @@ function currentValue(snapshot: CaptureBeforeState, key: RestorableKey): number 
     return snapshot[key]
 }
 
-/** 変更した設定を before へ戻す。競合は上書きせず unrecovered に列挙する。 */
 export async function restoreTransport(
     transport: OscTransportAdapter,
     before: CaptureBeforeState,
@@ -72,7 +65,6 @@ export async function restoreTransport(
             continue
         }
         if (current !== applied_value) {
-            // ユーザーが別の値へ変更した。競合として報告し、上書きしない。
             unrecovered.push(`${key} (expected ${String(applied_value)}, found ${String(current)})`)
             continue
         }
@@ -85,7 +77,6 @@ export async function restoreTransport(
         }
     }
 
-    // 再生位置は常に before へ戻す。録音中の位置は変更対象である。
     const before_time = before.currentSongTime
     if (before_time !== null) {
         try {

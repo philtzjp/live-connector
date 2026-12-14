@@ -1,6 +1,7 @@
 import { mkdtemp } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import path from "node:path"
+
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 vi.mock("@ableton-extensions/sdk", () => import("../test-support/fake-sdk"))
@@ -134,7 +135,6 @@ describe("Main capture", () => {
         expect(job.cleanupStatus).toBe("complete")
         expect(job.audio?.sha256).toMatch(/^[0-9a-f]{64}$/)
         expect(job.filePath).toBeDefined()
-        // 一時トラックは削除され、Transport 設定は復旧する。
         expect(live.song.tracks).toHaveLength(1)
         expect(state.loop).toBe(false)
         expect(state.loopLength).toBe(4)
@@ -317,7 +317,6 @@ describe("Main capture", () => {
 
     it("reports OSC unavailable when the socket binds but AbletonOSC does not answer", async () => {
         const state = makeFakeOscState()
-        // ソケットは bind できるが get/tempo に応答しない（AbletonOSC 未起動の再現）。
         state.dropAddresses = new Set(["/live/song/get/tempo"])
         const { deps } = await buildDeps(state)
 

@@ -1,11 +1,8 @@
-/**
- * Hybrid 機能テスト用の Live 模擬。Ableton SDK をモックした環境で使う。
- * 既存曲のトラックと、`createAudioTrack` / `deleteTrack` / `renderPreFxAudio` を再現する。
- */
-
 import { mkdir, writeFile } from "node:fs/promises"
 import path from "node:path"
+
 import { AudioTrack } from "@ableton-extensions/sdk"
+
 import { runWithinTransaction } from "./fake-transaction"
 
 export type FakeClip = {
@@ -85,7 +82,6 @@ export function makeClip(start: number, end: number): FakeClip {
     }
 }
 
-/** 16-bit PCM 無音 WAV を組み立てる。 */
 export function buildSilentWav(options: {
     sampleRate?: number
     channels?: number

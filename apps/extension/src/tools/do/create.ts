@@ -10,6 +10,7 @@ import {
 import type { CreateStatement, ScalarValue, WriteValue } from "@live-connector/cypher"
 import { resolveWriteTargets } from "@live-connector/cypher"
 import { BadRequestError } from "@live-connector/error"
+
 import type { ServerDeps, TargetApiVersion } from "../../deps"
 import type { LomNode } from "../../lom/adapter"
 import { createAdapterFromDeps } from "../../lom/create-adapter"
@@ -128,8 +129,6 @@ async function executeStandaloneCreate(
         }
         const write_context = beginWrite(statement, "create", `create ${label}`, "full")
         const song = deps.context.application.song
-        // withinTransaction のコールバックは同期でなければならないため、生成の発行と
-        // 生成後の命名は別のトランザクションになる（1 undo ステップには束ねられない）。
         const track = await deps.context.withinTransaction(() =>
             label === "MidiTrack" ? song.createMidiTrack() : song.createAudioTrack(),
         )
@@ -225,7 +224,6 @@ async function executeStandaloneCreate(
 
 type DeviceHost = { label: "Track" | "Chain"; value: Track<V> | Chain<V>; deviceCount: number }
 
-/** HAS_DEVICE の CREATE が受け付けるアンカー（Track または Rack の Chain）を取り出す。 */
 function deviceHost(anchor: LomNode): DeviceHost {
     if (anchor.type === "object" && anchor.value instanceof Track) {
         return { label: "Track", value: anchor.value, deviceCount: anchor.value.devices.length }
@@ -238,10 +236,6 @@ function deviceHost(anchor: LomNode): DeviceHost {
     })
 }
 
-/**
- * 挿入位置を決める。省略時はデバイスチェーンの末尾。
- * 範囲外はエラーにする（暗黙に丸めると意図しない位置へ挿入されるため）。
- */
 function resolveDeviceInsertIndex(props: Record<string, WriteValue>, host: DeviceHost): number {
     const index = readCreateNumber(props, "index")
     if (index === undefined) {
@@ -258,10 +252,6 @@ function resolveDeviceInsertIndex(props: Record<string, WriteValue>, host: Devic
     return index
 }
 
-/**
- * 挿入失敗の理由を、内蔵デバイス名カタログとの照合結果を添えて返す。
- * カタログは手動管理でありエディション差で漏れうるため、照合は説明の材料としてのみ使う。
- */
 function deviceInsertError(
     device_name: string,
     host_label: string,
@@ -287,7 +277,6 @@ function deviceInsertError(
     )
 }
 
-/** preview で返す、アンカーごとの挿入予定（デバイス名と解決後の位置）。 */
 function previewDeviceInserts(
     anchors: LomNode[],
     props: Record<string, WriteValue>,

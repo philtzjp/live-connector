@@ -12,6 +12,7 @@ import {
     Scene,
     Song,
 } from "@ableton-extensions/sdk"
+
 import type { ServerDeps } from "../deps"
 import { createSdkOnlyRuntime } from "../test-support/fake-runtime"
 import { FakeMcpServer } from "../test-support/fake-server"
@@ -693,11 +694,6 @@ describe("preview bigint serialization", () => {
         storage_directory = `/tmp/live-connector-test-${Date.now()}-${Math.random().toString(36).slice(2)}`
     })
 
-    /**
-     * Extensions SDK 1.0.0-beta.0 は Clip.color / Song.rootNote などのゲッターで
-     * 低レベル HostApi の bigint を変換せずに返していた。その状態を模すため、
-     * fixture のプロパティを bigint へ差し替える。
-     */
     function makeBigintDeps(): ServerDeps {
         const deps = makeDeps({}, storage_directory)
         const song = deps.context.application.song as unknown as {
@@ -800,7 +796,6 @@ describe("built-in device insert", () => {
         insertDevice: ReturnType<typeof vi.fn>
     }
 
-    /** Rack デバイスと、その内側のチェーンを fixture のトラックへ追加する。 */
     function addRack(track: TrackFixture): ChainFixture {
         const chain = Object.assign(Object.create(Chain.prototype), {
             handle: { id: 300n },
@@ -1002,8 +997,6 @@ describe("withinTransaction の同期契約", () => {
         })
 
         expect(result.isError).toBe(false)
-        // 生成の発行で 1 回、生成後の命名で 1 回。SDK のコールバックは同期でなければならず、
-        // 生成の完了を待つ時点でトランザクションは閉じているため 1 回には束ねられない。
         expect(within_transaction).toHaveBeenCalledTimes(2)
     })
 
