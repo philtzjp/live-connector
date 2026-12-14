@@ -173,6 +173,19 @@ The recommended flow is `meta`, then `do` reads, `do` writes, `render`, and `und
 
 </details>
 
+### Contributing
+
+We accept pull requests only for work a maintainer has agreed to in an [issue](https://github.com/philtzjp/live-connector/issues) or a [discussion](https://github.com/philtzjp/live-connector/discussions). Questions and proposals go to Discussions. When reporting a bug, include the Live version and build, the live-connector version from `curl http://127.0.0.1:7799/health`, your OS and MCP client, and the Cypher statement or tool call with the expected and actual results.
+
+Development requires Node.js 26.13.1+ and [Vite+](https://viteplus.dev/). The Ableton Extensions SDK is not bundled; place its `.tgz` files in `ableton-sdk/` yourself (see [NOTICE](NOTICE)). Issues, commits and pull requests follow [AGENTS.md](AGENTS.md).
+
+```sh
+vp install
+vp run verify
+vp test
+pnpm package
+```
+
 <a id="ja"></a>
 
 ## 日本語
@@ -334,3 +347,16 @@ Main 出力の録音では、MIDI 楽器の実音や、Main 上のデバイス�
 | AbletonOSC の有効化 | `LIVE_CONNECTOR_OSC_ENABLED=true`。既定では無効で、使わなくてもほかの機能は動きます |
 
 </details>
+
+### コントリビューション
+
+PR は、[Issue](https://github.com/philtzjp/live-connector/issues) か [Discussion](https://github.com/philtzjp/live-connector/discussions) でメンテナーが合意した作業だけ受け付けます。質問や提案は Discussions に投稿してください。バグを報告するときは、Live のバージョンとビルド、`curl http://127.0.0.1:7799/health` で確認できる live-connector のバージョン、OS と MCP クライアント、実行した Cypher 文かツール呼び出しと、期待した結果と実際の結果を書いてください。
+
+開発には Node.js 26.13.1 以上と [Vite+](https://viteplus.dev/) が必要です。Ableton Extensions SDK は同梱していないので、各自で `.tgz` を `ableton-sdk/` に置きます。扱いは [NOTICE](NOTICE) を参照してください。Issue、コミット、PR の書き方は [AGENTS.md](AGENTS.md) に従います。
+
+```sh
+vp install
+vp run verify
+vp test
+pnpm package
+```
