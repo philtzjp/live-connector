@@ -1,0 +1,9 @@
+category: typescript
+visibility: public
+scripts:
+  - name: package
+    reason: Ableton Live の拡張を配布用のパッケージにする
+  - name: build:production
+    reason: 拡張を本番向けの設定でビルドする
+  - name: start
+    reason: 拡張をビルドして Ableton Live で動かす
