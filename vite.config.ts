@@ -6,6 +6,7 @@ export default defineConfig({
         printWidth: 100,
         semi: false,
         ignorePatterns: ["**/dist/**", "ableton-sdk/**", ".config/fallow/**"],
+        overrides: [{ files: ["**/*.yml", "**/*.yaml", "**/*.cff"], options: { tabWidth: 2 } }],
     },
     lint: {
         ignorePatterns: ["**/dist/**", "ableton-sdk/**"],
