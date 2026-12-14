@@ -30,7 +30,6 @@
         }
     },
     "engines": {
-        "node": ">=24.16.0"
-    },
-    "packageManager": "pnpm@12.29.0"
+        "node": ">=26.13.1"
+    }
 }
