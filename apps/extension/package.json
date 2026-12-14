@@ -20,18 +20,18 @@
         "@live-connector/json": "workspace:*",
         "@live-connector/log": "workspace:*",
         "@live-connector/lom-schema": "workspace:*",
-        "@modelcontextprotocol/sdk": "^1.29.0",
-        "@ungap/structured-clone": "^1.3.2",
-        "abort-controller": "^3.0.0",
-        "domexception": "^4.0.0",
-        "event-target-shim": "^6.0.2",
-        "undici": "^8.5.0",
-        "zod": "^4.4.3"
+        "@modelcontextprotocol/sdk": "1.29.0",
+        "@ungap/structured-clone": "1.3.2",
+        "abort-controller": "3.0.0",
+        "domexception": "4.0.0",
+        "event-target-shim": "6.0.2",
+        "undici": "8.5.0",
+        "zod": "4.4.3"
     },
     "devDependencies": {
         "@ableton-extensions/cli": "file:../../ableton-sdk/ableton-extensions-cli-1.0.0-beta.1.tgz",
-        "esbuild": "^0.28.1",
-        "tsx": "^4.22.4",
-        "vitest": "^5.1.0"
+        "esbuild": "0.28.1",
+        "tsx": "4.22.4",
+        "vitest": "5.1.0"
     }
 }

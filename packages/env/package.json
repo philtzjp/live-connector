@@ -11,6 +11,6 @@
     },
     "dependencies": {
         "@live-connector/error": "workspace:*",
-        "zod": "^4.4.3"
+        "zod": "4.4.3"
     }
 }

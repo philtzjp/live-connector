@@ -15,11 +15,11 @@
     },
     "devDependencies": {
         "@startingpoint/config": "https://github.com/philtzjp/startingpoint/releases/download/v0.2.1/startingpoint-config-0.2.1.tgz",
-        "@types/node": "^26.0.1",
+        "@types/node": "26.0.1",
         "eslint-plugin-no-comments": "1.2.1",
         "fallow": "3.43.2",
         "fallow-type-aware": "3.43.2",
-        "typescript": "^6.0.3",
+        "typescript": "6.0.3",
         "vite-plus": "1.7.0"
     },
     "devEngines": {
