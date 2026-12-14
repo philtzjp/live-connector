@@ -14,7 +14,7 @@
         "prepare": "vp config"
     },
     "devDependencies": {
-        "@startingpoint/config": "https://github.com/philtzjp/startingpoint/releases/download/v0.2.1/startingpoint-config-0.2.1.tgz",
+        "@startingpoint/config": "https://github.com/philtzjp/startingpoint/releases/download/v0.2.2/startingpoint-config-0.2.2.tgz",
         "@types/node": "26.0.1",
         "eslint-plugin-no-comments": "1.2.1",
         "fallow": "3.43.2",
