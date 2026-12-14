@@ -1,0 +1,13 @@
+{
+    "$schema": "https://raw.githubusercontent.com/fallow-rs/fallow/main/schema.json",
+    "extends": "npm:@startingpoint/config/fallow.jsonc",
+    "typeAware": { "enabled": false },
+    "ignorePatterns": [".agents/**", ".claude/**", "ableton-sdk/**"],
+    "ignoreDependencies": ["@ungap/structured-clone", "abort-controller", "domexception", "event-target-shim"],
+    "entry": [
+        "apps/extension/src/extension.ts",
+        "apps/extension/src/polyfill.ts",
+        "apps/extension/build.ts",
+        "apps/extension/package.ts"
+    ]
+}

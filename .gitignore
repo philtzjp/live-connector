@@ -10,6 +10,7 @@
 /llm/
 /.agents/skills/
 /.claude/skills/
+skills-lock.json
 
 # Claude Code MCP 登録（Bearer トークンを含むためローカル限定）
 /.mcp.json
@@ -18,9 +19,6 @@
 node_modules/
 dist/
 *.tsbuildinfo
-
-# Turborepo
-.turbo/
 
 # 環境変数（dotenvx 暗号化前の生ファイルは追跡しない）
 .env
