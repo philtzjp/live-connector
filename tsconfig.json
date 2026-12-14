@@ -1,0 +1,4 @@
+{
+    "extends": "@startingpoint/config/tsconfig",
+    "include": ["*.ts"]
+}

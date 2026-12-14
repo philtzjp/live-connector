@@ -304,8 +304,6 @@ importers:
         specifier: 5.1.0
         version: 5.1.0(@types/node@26.0.1)(@vitest/browser-preview@5.1.0)(@vitest/ui@5.1.0)(vite@8.1.2(@types/node@26.0.1)(esbuild@0.28.1)(tsx@4.22.4)(yaml@2.9.1))
 
-  packages/tsconfig: {}
-
 packages:
 
   '@ableton-extensions/cli@file:ableton-sdk/ableton-extensions-cli-1.0.0-beta.1.tgz':
