@@ -1,0 +1,52 @@
+name: ci
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DO_NOT_TRACK: "1"
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Vite+
+        uses: voidzero-dev/setup-vp@12ac3887d08942687c0a9b09c59b320aacd7bf11 # v1.22.1
+        with:
+          cache: true
+          run-install: false
+
+      - name: Install dependencies
+        run: vp install --frozen-lockfile --filter '!@live-connector/extension'
+
+      - name: Check repository
+        run: vp run repository
+
+      - name: Format
+        run: vp fmt --check
+
+      - name: Check packages
+        run: vp check packages vite.config.ts
+
+      - name: Fallow
+        run: vp run fallow --workspace '!@live-connector/extension'
+
+      - name: Typecheck
+        run: vp run --filter './packages/*' typecheck
+
+      - name: Test
+        run: vp run --filter './packages/*' test
