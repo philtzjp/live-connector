@@ -155,7 +155,7 @@ Requires Node.js 24.16+ and pnpm. The Ableton Extensions SDK is not bundled; pla
 pnpm install
 pnpm typecheck
 pnpm test        # runs without Live or the real SDK
-pnpm lint
+vp check
 pnpm package     # writes the .ablx to apps/extension/dist/
 ```
 
@@ -173,7 +173,7 @@ The hooks enabled by `git config core.hooksPath .vite-hooks` check the following
 <summary>Repository layout</summary>
 <br>
 
-A pnpm and Turborepo monorepo. Deployable apps live in `apps/`, shared libraries in `packages/`.
+A pnpm and Vite+ monorepo. Deployable apps live in `apps/`, shared libraries in `packages/`.
 
 | Path | Contents |
 | --- | --- |
@@ -360,7 +360,7 @@ Node.js 24.16 以上と pnpm が必要です。Ableton Extensions SDK は同梱�
 pnpm install
 pnpm typecheck
 pnpm test        # Live と SDK の実体なしで完走します
-pnpm lint
+vp check
 pnpm package     # apps/extension/dist/ に .ablx を生成します
 ```
 
@@ -378,7 +378,7 @@ pnpm package     # apps/extension/dist/ に .ablx を生成します
 <summary>リポジトリ構成</summary>
 <br>
 
-pnpm と Turborepo のモノレポです。`apps/` にはデプロイするアプリ、`packages/` には共有ライブラリを置きます。
+pnpm と Vite+ のモノレポです。`apps/` にはデプロイするアプリ、`packages/` には共有ライブラリを置きます。
 
 | パス | 内容 |
 | --- | --- |
