@@ -4,7 +4,6 @@ import { evaluate } from "./evaluator"
 import { parseQuery } from "./parser"
 import { FakeGraph, type FakeNode } from "./test-support/fake-graph"
 
-/** 2 つの MidiTrack がそれぞれノートを持つグラフ（グルーピング検証用）。 */
 function buildGroupedGraph(): FakeGraph {
     const nodes: FakeNode[] = [
         { id: 0, label: "Song", props: {}, edges: { HAS_TRACK: [1, 2] } },
@@ -107,7 +106,6 @@ describe("evaluate: aggregation", () => {
     })
 
     it("returns a single row for a pure aggregate over an empty match", async () => {
-        // 「0 件」と「パターン不一致」を区別させない Cypher 標準の挙動。
         const rows = await evaluate(
             parseQuery(
                 'MATCH (t:MidiTrack {name:"存在しない"}) RETURN count(t), sum(t.index), min(t.index), max(t.index), avg(t.index)',

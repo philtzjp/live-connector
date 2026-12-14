@@ -1,9 +1,3 @@
-/**
- * 録音済みファイルの検証と artifact 確定。
- * 一時ファイルへコピーし、検証後に rename して確定する。
- * sample rate / channels / frames / format / SHA-256 を実測して記録する。
- */
-
 import { createHash } from "node:crypto"
 import { copyFile, mkdir, open, readFile, rename, stat, writeFile } from "node:fs/promises"
 import path from "node:path"
@@ -110,7 +104,7 @@ async function analyzeWav(buffer: Buffer): Promise<AudioAnalysis | null> {
             sampleRate: sample_rate,
             channels,
             frames,
-            sha256: "", // finalizeArtifact で確定する
+            sha256: "",
             durationSeconds: framesToDuration(frames, sample_rate),
             sampleFormat: sampleFormatFor(format_code, bits),
         },
@@ -172,7 +166,6 @@ function isSilent(data: Buffer): boolean {
     return true
 }
 
-/** ファイルを読み、コンテナと音声メタデータを実測する。 */
 export async function analyzeAudioFile(file_path: string): Promise<AudioAnalysis> {
     const info = await stat(file_path).catch(() => null)
     if (info === null || !info.isFile()) {
@@ -195,7 +188,6 @@ export async function analyzeAudioFile(file_path: string): Promise<AudioAnalysis
     return analysis
 }
 
-/** ファイル全体をメモリへ載せずに SHA-256 を計算する。 */
 async function sha256OfFile(file_path: string): Promise<string> {
     const hash = createHash("sha256")
     const handle = await open(file_path, "r")
@@ -215,7 +207,6 @@ export type FinalizeResult = {
     warnings: string[]
 }
 
-/** 中間ファイルを検証し、artifact ディレクトリへ確定コピーする。 */
 export async function finalizeArtifact(
     deps: ServerDeps,
     job_id: string,
@@ -223,7 +214,6 @@ export async function finalizeArtifact(
     max_artifact_bytes: number,
 ): Promise<FinalizeResult> {
     const storage = storageDirectory(deps)
-    // 解析はファイル全体をメモリへ読み込むため、先に上限を確かめる。
     const source_info = await stat(intermediate_path)
     if (source_info.size > max_artifact_bytes) {
         throw new HybridError(
@@ -263,7 +253,6 @@ export async function finalizeArtifact(
     return { filePath: final_path, audio, warnings: analysis.warnings }
 }
 
-/** storageDirectory が利用可能かを検査する。 */
 export function assertArtifactStorage(deps: ServerDeps): void {
     const storage = deps.context.environment.storageDirectory
     if (storage === undefined || storage.length === 0) {

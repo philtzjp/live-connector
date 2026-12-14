@@ -40,7 +40,6 @@ export type VirtualLabelSources = {
         }[]
     >
     listRenderJobs: () => Promise<RenderJobSummary[]>
-    /** OSC 未接続・状態取得失敗時は null（古い値を現在値として返さない）。 */
     readTransport: () => Promise<TransportSummary | null>
 }
 

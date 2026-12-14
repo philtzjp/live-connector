@@ -1,5 +1,3 @@
-/** render ツールのジョブ状態（module singleton）。RenderJob 仮想ラベルの供給源。 */
-
 import type { RenderJobRecord } from "../types/hybrid"
 
 const MAX_RENDER_JOBS = 50
@@ -21,7 +19,6 @@ export function setRenderJob(job: RenderJobRecord): void {
     pruneRenderJobs()
 }
 
-/** 既存ジョブを部分更新する。存在しない場合は何もしない。 */
 export function updateRenderJob(
     job_id: string,
     patch: Partial<RenderJobRecord>,
@@ -53,7 +50,6 @@ export function clearRenderJobsForTest(): void {
     render_jobs.clear()
 }
 
-/** requestId と Set identity に一致する実行中ジョブを探す（冪等性判定用）。 */
 export function findRenderJobByRequest(
     request_id: string,
     set_id: string,

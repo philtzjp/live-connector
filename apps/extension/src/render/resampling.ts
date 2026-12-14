@@ -1,11 +1,3 @@
-/**
- * Main 出力の実時間録音（Resampling）オーケストレーション。
- *
- * 手順: preflight → preparing → armed → preroll → recording → finalizing → exporting
- * → restoring → completed。どの段階でも異常／中断は stopping → restoring → error / cancelled。
- * 音声生成の成否 (`audioStatus`) と Set 復旧の成否 (`cleanupStatus`) は別フィールドで管理する。
- */
-
 import { randomUUID } from "node:crypto"
 
 import type { AudioTrack, Song } from "@ableton-extensions/sdk"
@@ -35,9 +27,7 @@ type V = TargetApiVersion
 const POLL_INTERVAL_MS = 50
 const PLAY_TIMEOUT_MS = 10_000
 const STOP_TIMEOUT_MS = 10_000
-/** SDK で作成したトラックが OSC のトラック一覧に現れるまでの待ち時間。 */
 const PAIRING_TIMEOUT_MS = 8_000
-/** SDK が OSC 録音由来の arrangement clip を取得できるまでの待ち時間。 */
 const CLIP_SYNC_TIMEOUT_MS = 15_000
 const REALTIME_OVERHEAD_MS = 15_000
 
@@ -51,7 +41,6 @@ export type PreflightResult = {
     transport: TransportState
 }
 
-/** 実行前の事前検査（副作用なし）。preview からも呼ぶ。 */
 export async function preflightMainCapture(
     deps: ServerDeps,
     args: MainRenderArgs,
@@ -73,8 +62,6 @@ export async function preflightMainCapture(
             "Stop playback and recording before starting a Main capture",
         )
     }
-    // `back_to_arranger` は停止中 false を返すことがあり Arrangement 可否を判定できない。
-    // 代わりに Session clip が再生中でないことを確認する（Session 出力を録らないため）。
     const routing = deps.runtime.requireRouting()
     const track_names = await routing.listTrackNames()
     for (const index of track_names.keys()) {
@@ -103,18 +90,12 @@ export type StartMainCaptureResult = {
     warnings: string[]
 }
 
-/** 録音中ジョブの cancel ハンドラ。CALL render.cancel から参照する。 */
 const active_captures = new Map<string, MainCaptureJob>()
 
-/** 実行中の Main 録音ジョブを登録する。 */
 function registerActiveCapture(job_id: string, capture: MainCaptureJob): void {
     active_captures.set(job_id, capture)
 }
 
-/**
- * 実行中の Main 録音ジョブへ中断を要求する。
- * 受理と停止・復旧完了は別であり、この関数は受理だけを行う。
- */
 export function requestCaptureCancel(job_id: string): boolean {
     const capture = active_captures.get(job_id)
     if (capture === undefined) {
@@ -124,7 +105,6 @@ export function requestCaptureCancel(job_id: string): boolean {
     return true
 }
 
-/** Main 録音ジョブを生成し、バックグラウンド実行を開始する。 */
 export function startMainCapture(
     deps: ServerDeps,
     params: MainCaptureParams,
@@ -165,7 +145,6 @@ function isCaptureCancelled(error: unknown): boolean {
     return error instanceof HybridError && error.code === "CAPTURE_CANCELLED"
 }
 
-/** 1 回の Main 録音ジョブの状態機械。 */
 class MainCaptureJob {
     private readonly deps: ServerDeps
     private readonly job_id: string
@@ -191,7 +170,6 @@ class MainCaptureJob {
         this.set_id = set_id
     }
 
-    /** バックグラウンド実行を開始する（await しない）。 */
     start(): void {
         void this.run().catch((error) => {
             this.deps.log.error("Main capture job crashed", {
@@ -201,7 +179,6 @@ class MainCaptureJob {
         })
     }
 
-    /** 中断要求。受理と停止・復旧完了は別であり、run() が完了まで処理する。 */
     cancel(): void {
         this.cancelled = true
     }
@@ -364,7 +341,6 @@ class MainCaptureJob {
         this.capture_track = created
         created.name = this.unique_name
 
-        // SDK のトラック作成・改名は Live へ非同期に反映される。OSC 側に現れるまで期限付きで待つ。
         const osc_index = await this.waitForPairing()
         this.osc_index = osc_index
 
@@ -394,7 +370,6 @@ class MainCaptureJob {
         this.recordApplied("arm", true)
     }
 
-    /** SDK で作成・改名した一時トラックが OSC 側へ反映されるまで待って index を解決する。 */
     private async waitForPairing(): Promise<number> {
         const deadline = Date.now() + PAIRING_TIMEOUT_MS
         let last_error: unknown
@@ -435,7 +410,6 @@ class MainCaptureJob {
         }
     }
 
-    /** 手動 Arm された他トラックがある Set は MVP では拒否する（Auto monitoring 変化を検証できないため）。 */
     private async assertNoArmedTracks(capture_index: number): Promise<void> {
         const names = await this.routing.listTrackNames()
         for (const index of names.keys()) {
@@ -613,7 +587,6 @@ class MainCaptureJob {
         this.warnings.push(...result.warnings)
     }
 
-    /** OSC 録音で生成された arrangement clip が SDK から見えるまで期限付きで待つ。 */
     private async waitForCaptureClip(): Promise<void> {
         const deadline = Date.now() + CLIP_SYNC_TIMEOUT_MS
         for (;;) {
@@ -684,8 +657,6 @@ class MainCaptureJob {
         if (track === null) {
             return
         }
-        // keepCaptureTrack が指定された場合、OSC index を解決できていなくても削除しない。
-        // 録音結果がこのトラック上にあるため、保持要求を無視して消すと成果物を失う。
         if (this.params.keepCaptureTrack) {
             try {
                 if (this.osc_index !== null) {
@@ -700,7 +671,6 @@ class MainCaptureJob {
             updateRenderJob(this.job_id, { captureTrackRetained: true })
             return
         }
-        // OSC index を解決できなかった場合でも、SDK handle で自分の一時トラックだけを削除する。
         try {
             const song = this.deps.context.application.song
             await this.deps.context.withinTransaction(() => song.deleteTrack(track))

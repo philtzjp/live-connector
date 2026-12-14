@@ -1,14 +1,6 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js"
 import { z } from "zod"
 
-/**
- * テスト用の MCP サーバー代用実装。register*Tool が呼ぶ `registerTool` を捕捉する。
- * `call()` は zod を経由せずハンドラを直接呼び、`callValidated()` は登録された
- * inputSchema（zod shape）で検証・既定値適用してから呼ぶ（本番 MCP 層と同等の経路）。
- * ツール層のロジック（select 解決・preview / confirm・閾値・エラー hint）と
- * 入力スキーマの検証等価性の両方を、実機／SDK 実体なしで固定する。
- */
-
 type ToolResult = { content: { type: string; text: string }[]; isError?: boolean }
 type ToolHandler = (args: Record<string, unknown>) => ToolResult | Promise<ToolResult>
 
@@ -27,12 +19,10 @@ export class FakeMcpServer {
         this.tools.set(name, { name, config, handler })
     }
 
-    /** register*Tool へ渡すための McpServer 型として扱う。 */
     asMcpServer(): McpServer {
         return this as unknown as McpServer
     }
 
-    /** 登録済みツールを呼び出し、text コンテンツを JSON として復元する。 */
     async call(name: string, args: Record<string, unknown> = {}): Promise<ToolCallResult> {
         const tool = this.tools.get(name)
         if (tool === undefined) {
@@ -43,10 +33,6 @@ export class FakeMcpServer {
         return { isError: result.isError ?? false, json: JSON.parse(text) }
     }
 
-    /**
-     * 登録された inputSchema（zod shape）で args を検証・既定値適用してから呼び出す。
-     * スキーマ不一致は ZodError を投げる（本番 MCP 層の検証と同等）。
-     */
     async callValidated(name: string, args: Record<string, unknown> = {}): Promise<ToolCallResult> {
         const tool = this.tools.get(name)
         if (tool === undefined) {

@@ -1,4 +1,3 @@
-/** 内蔵 Live デバイス名の参考カタログ（insert_device / do CREATE Device 用）。 */
 export const BUILT_IN_DEVICE_CATALOG = {
     instruments: [
         "Operator",

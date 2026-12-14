@@ -1,8 +1,3 @@
-/**
- * 限定 CALL 文の実行。許可手続きだけを実行し、preview は OSC 送信を含め副作用ゼロ。
- * Transport 手続きは録音中の競合検査を通す。render.cancel は録音中の唯一の許可操作。
- */
-
 import type { CallStatement } from "@live-connector/cypher"
 import { BadRequestError, NotFoundError, toMcpError } from "@live-connector/error"
 
@@ -112,7 +107,6 @@ async function executeProcedure(
             }
         }
         default:
-            // validateProcedureCall で到達しないが、型の網羅性のために残す。
             throw new BadRequestError(`Procedure "${statement.procedure}" is not implemented`)
     }
 }

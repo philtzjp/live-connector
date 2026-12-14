@@ -20,7 +20,6 @@ function isScalar(value: unknown): value is ScalarValue {
     )
 }
 
-/** identity 照合で旧プロパティを書き戻す。 */
 export async function applySetPropertiesInverse(
     deps: ServerDeps,
     adapter: LomGraphAdapter,

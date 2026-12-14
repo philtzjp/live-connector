@@ -1,9 +1,3 @@
-/**
- * UDP 上の OSC クライアント。AbletonOSC は requestId を持たないため、
- * address 単位で 1 件ずつ直列化して応答を照合する。
- * socket と listener は Runtime（activation 単位の singleton）で共有する。
- */
-
 import dgram from "node:dgram"
 
 import { HybridError } from "@live-connector/error"
@@ -12,7 +6,6 @@ import { createLogger, type Logger } from "@live-connector/log"
 import type { OscArg, OscMessage, OscSettings } from "../types/hybrid"
 import { decodeOscMessage, encodeOscMessage } from "./codec"
 
-/** OSC 送受信の下位トランスポート。テストではフェイクへ差し替える。 */
 export type OscDatagramTransport = {
     bind(): Promise<void>
     send(payload: Buffer, host: string, port: number): void
@@ -20,7 +13,6 @@ export type OscDatagramTransport = {
     close(): Promise<void>
 }
 
-/** node:dgram による実トランスポート。 */
 export function createDgramTransport(settings: OscSettings, log: Logger): OscDatagramTransport {
     const socket = dgram.createSocket("udp4")
     let message_listener: ((payload: Buffer) => void) | null = null
@@ -77,7 +69,6 @@ type PendingRequest = {
 
 const GET_RETRY_LIMIT = 2
 
-/** 型付き OSC リクエスト／応答クライアント。 */
 export class OscClient {
     private readonly transport: OscDatagramTransport
     private readonly settings: OscSettings
@@ -92,7 +83,6 @@ export class OscClient {
         this.log = log ?? createLogger("osc")
     }
 
-    /** 応答ポートを bind して受信 listener を登録する。 */
     async start(): Promise<void> {
         if (this.started) {
             return
@@ -116,7 +106,6 @@ export class OscClient {
         this.started = true
     }
 
-    /** listener と socket を解放する。 */
     async stop(): Promise<void> {
         for (const queue of this.queues.values()) {
             for (const pending of queue) {
@@ -135,12 +124,10 @@ export class OscClient {
         return this.started
     }
 
-    /** 直近に応答を受信した時刻（epoch ms）。未受信なら null。 */
     lastReplyAt(): number | null {
         return this.last_reply_at
     }
 
-    /** GET 相当。応答を待ち、タイムアウト時は限定回数だけ再送する。 */
     request(
         address: string,
         args: OscArg[] = [],
@@ -168,10 +155,6 @@ export class OscClient {
         })
     }
 
-    /**
-     * 副作用を持つ命令の送信。応答は待たない。
-     * 再送は行わない（適用状況不明を避けるため、呼び出し側が読み戻して確認する）。
-     */
     send(address: string, args: OscArg[] = []): void {
         if (!this.started) {
             throw new HybridError("OSC_UNAVAILABLE", "OSC client is not connected")

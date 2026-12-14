@@ -1,11 +1,5 @@
-/**
- * `meta` が返す capabilities / runtime の構築。
- * 未接続・未検証・ポート競合では available:false と理由を返す。
- */
-
 import type { CaptureValidationLevel } from "../types/hybrid"
 
-/** capabilities 構築の入力。 */
 export type CapabilitiesInput = {
     oscEnabled: boolean
     oscConnected: boolean
@@ -16,7 +10,6 @@ export type CapabilitiesInput = {
     validationId: string | undefined
 }
 
-/** `render.mainOutput` の能力記述。 */
 export type MainOutputCapability = {
     available: boolean
     method: "realtime-resampling"
@@ -28,13 +21,11 @@ export type MainOutputCapability = {
     supportsOffline: false
 }
 
-/** `render` の能力記述。 */
 export type RenderCapabilities = {
     audioTrackPreFx: { available: true; method: "sdk-pre-fx" }
     mainOutput: MainOutputCapability
 }
 
-/** `runtime` の記述。 */
 export type RuntimeCapabilities = {
     osc: { connected: boolean; reason?: string }
     capturePairing: "verified-on-job-start"

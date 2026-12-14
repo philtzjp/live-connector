@@ -5,12 +5,10 @@ const NODE_BY_LABEL = new Map<string, NodeLabelDef>(
     LOM_SCHEMA.nodes.map((node) => [node.label, node]),
 )
 
-/** ラベル定義を返す（未知ラベルは undefined）。 */
 export function getNodeDef(label: string): NodeLabelDef | undefined {
     return NODE_BY_LABEL.get(label)
 }
 
-/** 継承を含めたプロパティ一覧を返す（基底→派生の順、同名は派生優先）。 */
 export function propertiesForLabel(label: string): PropertyDef[] {
     const chain: NodeLabelDef[] = []
     let current = NODE_BY_LABEL.get(label)
@@ -27,7 +25,6 @@ export function propertiesForLabel(label: string): PropertyDef[] {
     return [...merged.values()]
 }
 
-/** `label` が `ancestor` と同一、もしくはその子孫（extends 連鎖）かを返す。 */
 export function isSubtypeOf(label: string, ancestor: string): boolean {
     let current: string | undefined = label
     while (current !== undefined) {

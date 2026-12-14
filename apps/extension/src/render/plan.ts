@@ -1,21 +1,13 @@
-/**
- * Main 録音の実行計画（preview / planId / requestId）。
- * planId は永続的な権限ではなく、短い有効期限を持つ単発トークン。
- * 実行直前に Set identity・引数 hash・期限を再検証する。
- */
-
 import { createHash, randomUUID } from "node:crypto"
 
 import { HybridError } from "@live-connector/error"
 
 import type { MainRenderArgs, RenderPlan } from "../types/hybrid"
 
-/** 計画の既定有効期限。Runtime の planTtlMs が優先される。 */
 const DEFAULT_PLAN_TTL_MS = 60_000
 
 const plans = new Map<string, RenderPlan>()
 
-/** 冪等性判定に使う引数 hash（キー順を固定した JSON の SHA-256）。 */
 export function mainRenderArgHash(args: MainRenderArgs): string {
     const normalized = JSON.stringify({
         startTime: args.startTime,
@@ -34,7 +26,6 @@ export type CreateRenderPlanInput = {
 
 export function createRenderPlan(input: CreateRenderPlanInput): RenderPlan {
     const now = Date.now()
-    // 確定されなかった preview の計画が溜まり続けないよう、発行のたびに期限切れを捨てる。
     pruneRenderPlans(now)
     const ttl = input.ttlMs ?? DEFAULT_PLAN_TTL_MS
     const plan: RenderPlan = {
@@ -67,7 +58,6 @@ export function consumeRenderPlan(plan_id: string): void {
     plans.delete(plan_id)
 }
 
-/** 期限切れの計画を破棄する。 */
 export function pruneRenderPlans(now: number = Date.now()): void {
     for (const [plan_id, plan] of plans) {
         if (Date.parse(plan.expiresAt) <= now) {
@@ -91,7 +81,6 @@ export type VerifyPlanInput = {
     now?: number
 }
 
-/** 計画を再検証して返す。失敗時は PLAN_STALE / SET_IDENTITY_MISMATCH。 */
 export function verifyRenderPlan(input: VerifyPlanInput): RenderPlan {
     const plan = plans.get(input.planId)
     if (plan === undefined) {

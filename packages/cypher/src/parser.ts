@@ -28,16 +28,13 @@ import type {
 } from "./ast"
 import { type Token, tokenize } from "./tokenizer"
 
-/** 可変長リレーション `*` で上限省略時に適用するホップ数の上限。 */
 const DEFAULT_MAX_HOPS = 8
 
-/** パースエラーに添える対応済み文法の案内。AS / WITH / count(DISTINCT ...) 等の非対応構文を明示する。 */
 const SUPPORTED_GRAMMAR_HINT =
     "Supported grammar: MATCH (n:Label {prop: value})[-[:REL|REL2*1..2]->(m:Label)] [WHERE ...] RETURN [DISTINCT] n | n.prop | count(*) | ... [ORDER BY ...] [SKIP <int>] [LIMIT <int>]; MATCH ... SET n.prop = <value> [, n.prop2 = <value>]*; CREATE (n:Label {prop: value}); MATCH ... CREATE (a)-[:REL]->(n:Label {prop: value}); MATCH ... [DETACH] DELETE n; MATCH ... COPY n; CALL transport.play() | transport.stop() | transport.seek(<beats>) | render.cancel(<jobId>). Write values: scalar, [scalars], [{key: scalar, ...}]. Not supported: AS aliases, WITH, count(DISTINCT ...), RETURN after write clauses, dynamic procedure names, multiple statements."
 
 const AGGREGATE_FUNCS = new Set<AggregateFunc>(["count", "min", "max", "avg", "sum"])
 
-/** MATCH パターンで束縛される変数名の集合を返す。 */
 function collectBoundVariables(pattern: PatternPart): Set<string> {
     const variables = new Set<string>()
     if (pattern.start.variable !== null) {
@@ -51,7 +48,6 @@ function collectBoundVariables(pattern: PatternPart): Set<string> {
     return variables
 }
 
-/** 集計項目の正規化表記（RETURN 行キー・ORDER BY 参照に使う）。 */
 function aggregateAlias(func: AggregateFunc, arg: AggregateArg): string {
     if (arg.kind === "star") {
         return `${func}(*)`
@@ -177,10 +173,6 @@ class Parser {
         }
     }
 
-    /**
-     * 限定 CALL 文をパースする。`CALL transport.seek(32)` のように、許可手続き名と
-     * リテラル引数のみを受理する。動的関数名・変数参照・複数文は受理しない。
-     */
     private parseCallStatement(): CallStatement {
         this.expectKeyword("CALL")
         const segments = [this.expectType("identifier").value]
@@ -281,7 +273,6 @@ class Parser {
 
     private parseDeleteStatement(match: MatchClause): DeleteStatement {
         if (this.consumeKeyword("DETACH")) {
-            // Cypher 慣習との互換のため DETACH を読み飛ばす（挙動は DELETE と同一）。
         }
         this.expectKeyword("DELETE")
         const variable = this.expectType("identifier").value
@@ -493,7 +484,6 @@ class Parser {
         return items
     }
 
-    /** 集計関数 `func(...)` を試行的にパースする。集計でなければ位置を進めず null を返す。 */
     private tryParseAggregate(): AggregateItem | null {
         const token = this.peek()
         if (token === undefined || token.type !== "identifier") {
@@ -748,12 +738,10 @@ class Parser {
     }
 }
 
-/** Cypher サブセット文字列を AST にパースする。 */
 export function parseQuery(input: string): Query {
     return new Parser(tokenize(input)).parse()
 }
 
-/** 読み取り・書き込みを含む Cypher 文を AST にパースする。 */
 export function parseStatement(input: string): Statement {
     return new Parser(tokenize(input)).parseStatement()
 }

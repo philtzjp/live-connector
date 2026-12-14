@@ -98,7 +98,6 @@ export async function markEntryUndone(deps: ServerDeps, write_id: string): Promi
     return updated
 }
 
-/** WriteEvent 仮想ラベル照会用。 */
 export async function listWriteEventsForQuery(deps: ServerDeps): Promise<UndoLogEntry[]> {
     return readAllEntries(deps)
 }

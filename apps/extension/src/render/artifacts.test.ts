@@ -136,8 +136,6 @@ describe("artifacts", () => {
     })
 
     it("checks the byte limit before reading the file for analysis", async () => {
-        // 上限超過の判定を解析より先に行う。解析はファイル全体をメモリへ読み込むため、
-        // 解析が先だと上限を無視して読み込んでしまう。中身が壊れていても上限違反が先に出る。
         const directory = await tempDir()
         const source = path.join(directory, "oversized.bin")
         await writeFile(source, Buffer.alloc(4096, 1))

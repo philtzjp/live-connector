@@ -1,15 +1,8 @@
-/**
- * OSC 設定の読み戻し収束ヘルパー。
- * AbletonOSC の setter は LOM 更新が非同期なため、送信直後の 1 回読みでは
- * 反映前の値を観測することがある。目標値へ収束するまで短時間ポーリングする。
- */
-
 import { HybridError } from "@live-connector/error"
 
 const DEFAULT_TIMEOUT_MS = 1_500
 const POLL_INTERVAL_MS = 100
 
-/** `read()` が `matches` を満たすまでポーリングし、満たさなければ OSC_WRITE_UNCERTAIN。 */
 export async function converge<T>(
     read: () => Promise<T>,
     matches: (value: T) => boolean,
@@ -34,7 +27,6 @@ export async function converge<T>(
     )
 }
 
-/** 数値の許容誤差つき収束。 */
 export async function convergeNumber(
     read: () => Promise<number>,
     expected: number,

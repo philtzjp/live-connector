@@ -2,7 +2,6 @@ import { describe, expect, it, vi } from "vitest"
 
 import type { ServerDeps } from "../deps"
 
-// SDK 実体をロードせずに register* を通す。version.ts の注入はグローバルで代替する。
 vi.mock("@ableton-extensions/sdk", () => import("../test-support/fake-sdk"))
 
 async function loadBuildHealthPayload() {
@@ -40,7 +39,6 @@ describe("buildHealthPayload", () => {
     it("serializes a bigint song handle into a JSON-safe structure", async () => {
         const buildHealthPayload = await loadBuildHealthPayload()
         const { log } = fakeLog()
-        // 実機 SDK の Handle.id は bigint。生のまま含めると JSON.stringify が TypeError を投げる。
         const deps = buildDeps({
             handle: { id: 42n },
             tracks: [],

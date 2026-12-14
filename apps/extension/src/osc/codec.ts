@@ -1,9 +1,3 @@
-/**
- * 必要最小限の OSC 1.0 メッセージ codec。
- * AbletonOSC が扱う address / string / int32 / float32 / T / F のみ対応する。
- * Ableton SDK へ依存しないため単体テスト可能。
- */
-
 import { BadRequestError } from "@live-connector/error"
 
 import type { OscArg, OscMessage } from "../types/hybrid"
@@ -14,7 +8,6 @@ const TYPE_STRING = "s"
 const TYPE_TRUE = "T"
 const TYPE_FALSE = "F"
 
-/** 4 バイト境界まで null パディングする。 */
 function padToBoundary(bytes: Buffer): Buffer {
     const remainder = bytes.length % 4
     if (remainder === 0) {
@@ -24,14 +17,12 @@ function padToBoundary(bytes: Buffer): Buffer {
 }
 
 function encodeOscString(value: string): Buffer {
-    // OSC 文字列は必ず 1 バイト以上の null 終端を持ち、4 バイト境界までパディングする。
     return padToBoundary(Buffer.concat([Buffer.from(value, "utf8"), Buffer.from([0])]))
 }
 
 const INT32_MIN = -2_147_483_648
 const INT32_MAX = 2_147_483_647
 
-/** int32 で表現できる整数だけを int32 とし、範囲外の整数は float32 として送る。 */
 function isInt32(value: number): boolean {
     return Number.isInteger(value) && value >= INT32_MIN && value <= INT32_MAX
 }
@@ -46,7 +37,6 @@ function typeTagFor(value: OscArg): string {
     return TYPE_STRING
 }
 
-/** OSC メッセージを UDP 送信用のバイト列へエンコードする。 */
 export function encodeOscMessage(message: OscMessage): Buffer {
     const tags = `,${message.args.map(typeTagFor).join("")}`
     const parts: Buffer[] = [encodeOscString(message.address), encodeOscString(tags)]
@@ -82,7 +72,6 @@ function readOscString(buffer: Buffer, offset: number): { value: string; next: n
     return { value, next }
 }
 
-/** UDP 受信バイト列を OSC メッセージへデコードする。 */
 export function decodeOscMessage(buffer: Buffer): OscMessage {
     if (buffer.length === 0) {
         throw new BadRequestError("Empty OSC datagram")

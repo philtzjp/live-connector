@@ -29,8 +29,6 @@ async function recreateArrangementMidiClip(
             `track ${blueprint.trackIdentity} not found for arrangement MidiClip recreate`,
         )
     }
-    // withinTransaction のコールバックは同期でなければならない。生成の完了を待つ時点で
-    // トランザクションは閉じているため、属性の書き戻しは別トランザクションへまとめる。
     const created = await deps.context.withinTransaction(() =>
         track.createMidiClip(blueprint.startTime, blueprint.duration),
     )

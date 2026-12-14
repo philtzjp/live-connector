@@ -15,24 +15,13 @@ import type {
 
 export type Row = Record<string, unknown>
 
-/**
- * グラフ走査の抽象インタフェース。Cypher 評価器はこの実装越しに実行され、SDK には依存しない。
- * 型引数 `N` は実装側のノード表現。
- */
 export interface GraphAdapter<N> {
-    /** 先頭ノードパターンの開始候補（指定ラベルの族）を返す。 */
     seeds(label: string | null): Promise<N[]>
-    /** いずれかのリレーションタイプで隣接するノードを返す。 */
     expand(node: N, relationshipTypes: string[]): Promise<N[]>
-    /** ノードの具象ラベル。 */
     labelOf(node: N): string
-    /** ノードの具象ラベルが（抽象を含む）パターンラベルにマッチするか。 */
     matchesLabel(node: N, label: string): boolean
-    /** プロパティ値を読む（SDK の非同期読み取りを許容するため Promise）。 */
     getProperty(node: N, property: string): Promise<ScalarValue>
-    /** ノードを `_label` 付きのプロパティマップに直列化する（配列プロパティを含みうる）。 */
     serialize(node: N): Promise<Record<string, unknown>>
-    /** ノードの同一性判定に使う安定した識別子（重複排除用）。 */
     identity(node: N): unknown
 }
 
@@ -171,7 +160,6 @@ async function evalWhere<N>(
     return compareScalar(actual, expr.operator, expr.right)
 }
 
-/** パターンマッチ・WHERE を適用して束縛集合を返す（read / write 共通）。 */
 async function matchBindings<N>(
     match: MatchClause,
     adapter: GraphAdapter<N>,
@@ -215,11 +203,9 @@ async function matchBindings<N>(
         bindings = filtered
     }
 
-    // DISTINCT / ORDER BY / SKIP / LIMIT は行射影後に適用するため、ここでは行わない。
     return bindings
 }
 
-/** MatchClause の束縛から指定変数のノード集合を identity で重複排除して返す。 */
 export async function resolveWriteTargets<N>(
     match: MatchClause,
     variable: string,
@@ -244,18 +230,12 @@ export async function resolveWriteTargets<N>(
     return nodes
 }
 
-/** SKIP / LIMIT を配列へ適用する（skip 未指定=0、limit 未指定=末尾まで）。 */
 function sliceRange<T>(items: T[], skip: number | null, limit: number | null): T[] {
     const start = skip ?? 0
     const end = limit === null ? items.length : start + limit
     return items.slice(start, end)
 }
 
-/**
- * select の ORDER BY キーを検証し、参照するプロパティ名の列を返す。
- * 書き込み select は identity で重複排除するため、RETURN 変数以外のプロパティによる
- * 並べ替えは対象ノードごとに一意へ定まらない。RETURN 変数のプロパティのみ許可する。
- */
 function selectOrderProperties(orderBy: OrderItem[], variable: string): string[] {
     const properties: string[] = []
     for (const item of orderBy) {
@@ -273,11 +253,6 @@ function selectOrderProperties(orderBy: OrderItem[], variable: string): string[]
     return properties
 }
 
-/**
- * 書き込み対象の選択用に、単一変数を RETURN するクエリの束縛ノード集合を返す。
- * identity による重複排除の後、ORDER BY（RETURN 変数のプロパティのみ）で並べ替え、
- * SKIP / LIMIT を適用する。
- */
 export async function selectNodes<N>(query: Query, adapter: GraphAdapter<N>): Promise<N[]> {
     const returns = query.returns
     const target = returns[0]
@@ -327,7 +302,6 @@ function requireNode<N>(binding: Binding<N>, variable: string, clause: string): 
     return node
 }
 
-/** 非集計クエリの 1 束縛を 1 行へ射影する。 */
 async function projectRow<N>(
     returns: ReturnItem[],
     adapter: GraphAdapter<N>,
@@ -365,7 +339,6 @@ function coerceScalar(value: unknown): ScalarValue {
     return null
 }
 
-/** null 最後、数値は数値比較、真偽は false<true、それ以外は文字列比較。 */
 function compareValues(left: ScalarValue, right: ScalarValue): number {
     if (left === right) {
         return 0
@@ -411,7 +384,6 @@ function distinctRows(rows: Row[]): Row[] {
     return out
 }
 
-/** 非集計クエリの ORDER BY 値を束縛から求める（未射影のプロパティも参照可）。 */
 async function orderValuesFromBinding<N>(
     orderBy: OrderItem[],
     adapter: GraphAdapter<N>,
@@ -503,7 +475,6 @@ async function computeAggregate<N>(
         throw new BadRequestError(`${func}() requires a property argument`)
     }
     if (func === "min" || func === "max") {
-        // min / max は数値に加えて文字列も比較する（数値同士は数値比較、それ以外は辞書順）。
         const comparable_values: (number | string)[] = []
         for (const member of members) {
             const node = member.vars.get(arg.variable)
@@ -569,7 +540,6 @@ function orderValuesFromRow(orderBy: OrderItem[], row: Row): ScalarValue[] {
     return values
 }
 
-/** MATCH パターンで宣言された変数の集合を返す（集計引数の未知変数検出に使う）。 */
 function declaredVariables(query: Query): Set<string> {
     const variables = new Set<string>()
     if (query.pattern.start.variable !== null) {
@@ -594,7 +564,6 @@ async function evaluateAggregate<N>(
     const aggregateItems = query.returns.filter(
         (item): item is AggregateItem => item.kind === "aggregate",
     )
-    // 未知変数の集計は 0 や null を黙って返さず、WHERE / RETURN / ORDER BY と同じくエラーにする。
     const declared = declaredVariables(query)
     for (const item of aggregateItems) {
         if (item.arg.kind !== "star" && !declared.has(item.arg.variable)) {
@@ -628,8 +597,6 @@ async function evaluateAggregate<N>(
         }
     }
 
-    // 純集計クエリ（グルーピングキー無し）は空マッチでも 1 行を返す（count / sum = 0、min / max / avg = null）。
-    // 「0 件」と「パターン不一致」をクライアントが区別する必要はなく、Cypher 標準の挙動に合わせる。
     if (groupingItems.length === 0 && groups.size === 0) {
         const row: Row = {}
         for (const item of aggregateItems) {
@@ -665,7 +632,6 @@ async function evaluateAggregate<N>(
     return rows
 }
 
-/** AST を GraphAdapter 越しに評価し、結果行を返す（集計・DISTINCT・ORDER BY・SKIP・LIMIT を適用）。 */
 export async function evaluate<N>(query: Query, adapter: GraphAdapter<N>): Promise<Row[]> {
     const bindings = await matchBindings({ pattern: query.pattern, where: query.where }, adapter)
     const hasAggregate = query.returns.some((item) => item.kind === "aggregate")

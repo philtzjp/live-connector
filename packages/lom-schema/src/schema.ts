@@ -200,10 +200,6 @@ export const query_contract: QueryContract = {
     },
 }
 
-/**
- * LOM のグラフスキーマ（ラベル・プロパティ・リレーション）の正本。
- * 抽象ラベル（Track / Clip / Device）は具象サブタイプ全体にマッチする。
- */
 export const LOM_SCHEMA: LomSchema = {
     version: "1.0.0",
     nodes: [

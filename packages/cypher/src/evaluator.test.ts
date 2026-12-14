@@ -107,7 +107,6 @@ describe("selectNodes", () => {
     })
 
     it("applies ORDER BY before LIMIT so the sorted head is selected", async () => {
-        // Bass(id:2) が name 辞書順で先頭。シード順（Drums 先）でなく整列後の先頭を返す。
         const nodes = await selectNodes(
             parseQuery("MATCH (t:Track) RETURN t ORDER BY t.name LIMIT 1"),
             buildGraph(),

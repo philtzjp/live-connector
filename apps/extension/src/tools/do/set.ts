@@ -412,8 +412,6 @@ export async function executeSet(
                 const new_identity = objectIdentity(
                     current_node.type === "object" ? current_node.value : null,
                 )
-                // undo 適用は inverse の並び順で行うため、新クリップの削除 → 旧状態の再作成の順に積む
-                // （逆順だと移動幅が小さい場合に旧位置の再作成が新クリップと重なる）。
                 if (new_identity !== null) {
                     inverse_operations.push({
                         kind: "delete_created",

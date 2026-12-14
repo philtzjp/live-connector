@@ -51,7 +51,6 @@ function assessDeleteUndoable(
         }
     }
     if (node.type === "object" && node.value instanceof Scene) {
-        // シーン内クリップの再作成は未対応のため、クリップを持つシーンは partial として申告する。
         if (sceneHasClips(deps, node.index)) {
             return {
                 undoable: "partial",

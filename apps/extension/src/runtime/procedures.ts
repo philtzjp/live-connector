@@ -1,15 +1,8 @@
-/**
- * 限定 CALL の許可手続きレジストリと引数の型検査。
- * 任意コード・動的関数名・複数文は受理しない。SDK 呼び出しを伴う実行は tools/do/call.ts が担う。
- */
-
 import type { ProcedureArgument } from "@live-connector/cypher"
 import { BadRequestError, HybridError } from "@live-connector/error"
 
-/** 手続き引数として許可するリテラル型。 */
 export type ProcedureArgType = "string" | "number" | "boolean" | "null"
 
-/** 許可手続きの仕様。 */
 export type ProcedureSpec = {
     name: string
     arg_types: ProcedureArgType[]
@@ -18,7 +11,6 @@ export type ProcedureSpec = {
     requires_confirm: true
 }
 
-/** 許可する CALL 手続き。ここにない名前は PROCEDURE_NOT_ALLOWED。 */
 export const ALLOWED_PROCEDURES: readonly ProcedureSpec[] = [
     {
         name: "transport.play",
@@ -71,7 +63,6 @@ function argTypeOf(value: ProcedureArgument): ProcedureArgType {
     return "string"
 }
 
-/** 手続き名と引数を検査し、適合する仕様を返す。 */
 export function validateProcedureCall(procedure: string, args: ProcedureArgument[]): ProcedureSpec {
     const spec = findProcedureSpec(procedure)
     if (spec === undefined) {

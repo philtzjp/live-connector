@@ -254,7 +254,6 @@ async function runMainRender(
         }
     }
 
-    // 冪等性を計画検証より先に判定する。同じ requestId の再送は同じ job を返す。
     const existing = findRenderJobByRequest(params.requestId, set_id)
     if (existing !== undefined) {
         if (existing.startTime !== args.startTime || existing.endTime !== args.endTime) {

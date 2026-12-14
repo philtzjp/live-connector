@@ -1,9 +1,3 @@
-/**
- * テスト用の AbletonOSC シミュレータ。node:dgram を使わず、OSC メッセージを
- * デコードしてスクリプト化された状態から応答を返す。
- * Transport の現在位置は再生中に読み取りごと `beatStepPerRead` だけ進む。
- */
-
 import type { Logger } from "@live-connector/log"
 
 import type { OscDatagramTransport } from "../osc/client"
@@ -11,7 +5,6 @@ import { decodeOscMessage, encodeOscMessage } from "../osc/codec"
 import { MONITOR_STATE_OFF, OSC_SONG_ENDPOINTS, OSC_TRACK_ENDPOINTS } from "../osc/protocol"
 import type { OscMessage, OscSettings } from "../types/hybrid"
 
-/** シミュレータの状態。テストから直接書き換えて応答を変える。 */
 export type FakeOscState = {
     isPlaying: boolean
     currentSongTime: number
@@ -32,15 +25,10 @@ export type FakeOscState = {
     availableInputRouting: string[]
     availableOutputRouting: string[]
     sends: Map<string, number>
-    /** 再生中に current_song_time を読むたびに進める拍数。 */
     beatStepPerRead: number
-    /** bind 時に投げるエラー（ポート競合テスト用）。 */
     bindError: Error | null
-    /** 応答を返さない address（タイムアウトテスト用）。 */
     dropAddresses: Set<string>
-    /** stop_playing 受信時に呼ぶフック（SDK 側へ録音 clip を反映するテスト用）。 */
     onStop: (() => void) | null
-    /** 設定時は trackNames の代わりにこの関数で名前一覧を供給する。 */
     trackNamesSource: (() => string[]) | null
 }
 

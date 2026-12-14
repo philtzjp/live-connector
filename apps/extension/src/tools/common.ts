@@ -1,5 +1,3 @@
-/** MCP ツール応答の共通型とヘルパ。 */
-
 import { stringifyJson } from "@live-connector/json"
 
 export type ToolResult = { content: { type: "text"; text: string }[]; isError?: boolean }
@@ -15,7 +13,6 @@ export function nextWriteId(counter: { value: number }): string {
     return `write-${Date.now().toString(36)}-${counter.value.toString(36)}`
 }
 
-/** partial / none の書き込みは confirm:true が無ければ実行しない。 */
 export function confirmGate(
     undoable: UndoableLevel,
     undoable_reason: string | undefined,
