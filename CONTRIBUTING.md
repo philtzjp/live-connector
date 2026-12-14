@@ -48,12 +48,12 @@ Open an issue from [New issue](https://github.com/philtzjp/live-connector/issues
 
 The [template](https://github.com/philtzjp/.github/blob/main/.github/ISSUE_TEMPLATE/task.md) opens with a signature line and the four sections below. Keep the headings exactly as they are: they are in Japanese because the convention checker matches them character for character.
 
-| Section | Contents |
-| --- | --- |
-| `## 背景` | Why it is needed, as `- ` bullets starting on the first line |
-| `## 作業範囲` | A bullet list of what to do |
-| `## 受け入れ条件` | Conditions that decide when it is done, as `- [ ]` checkboxes |
-| `## 備考` | Reference links or caveats. Delete the section if there are none |
+| Section           | Contents                                                         |
+| ----------------- | ---------------------------------------------------------------- |
+| `## 背景`         | Why it is needed, as `- ` bullets starting on the first line     |
+| `## 作業範囲`     | A bullet list of what to do                                      |
+| `## 受け入れ条件` | Conditions that decide when it is done, as `- [ ]` checkboxes    |
+| `## 備考`         | Reference links or caveats. Delete the section if there are none |
 
 Avoid opinions such as "I think" or "this seems reasonable"; write verifiable facts, specifications and constraints. Split an issue if it grows too large.
 
@@ -97,27 +97,27 @@ NG  update code ✨
 
 `type` is one of the following. `merge` is reserved for maintainers' merge commits.
 
-| type | Use for |
-| --- | --- |
-| `feat` | New features |
-| `fix` | Bug fixes |
-| `perf` | Performance improvements |
+| type       | Use for                                  |
+| ---------- | ---------------------------------------- |
+| `feat`     | New features                             |
+| `fix`      | Bug fixes                                |
+| `perf`     | Performance improvements                 |
 | `refactor` | Improvements that do not change behavior |
-| `docs` | Documentation |
-| `style` | Formatting and similar fixes |
-| `test` | Tests |
-| `chore` | Anything else |
-| `ci` | CI configuration |
-| `build` | Build configuration |
+| `docs`     | Documentation                            |
+| `style`    | Formatting and similar fixes             |
+| `test`     | Tests                                    |
+| `chore`    | Anything else                            |
+| `ci`       | CI configuration                         |
+| `build`    | Build configuration                      |
 
 `scope` comes from the directory you changed. Do not use `apps` or `packages` themselves, slash-separated paths such as `apps/extension`, or folder names that do not exist.
 
-| Changed | scope |
-| --- | --- |
-| `apps/extension` | `extension` |
-| Anything under `packages/`, such as `packages/cypher` | The package name, such as `cypher` |
-| A top-level directory such as `docs/` or `.github/` | The directory name, such as `docs` or `.github` |
-| The whole repository | `repo` |
+| Changed                                               | scope                                           |
+| ----------------------------------------------------- | ----------------------------------------------- |
+| `apps/extension`                                      | `extension`                                     |
+| Anything under `packages/`, such as `packages/cypher` | The package name, such as `cypher`              |
+| A top-level directory such as `docs/` or `.github/`   | The directory name, such as `docs` or `.github` |
+| The whole repository                                  | `repo`                                          |
 
 End the description with an action, such as 〜する, 〜を追加 or 〜を修正, not with a bare noun. Do not include parentheses, emoji, the words フェーズ or Phase, signatures such as `Co-Authored-By`, or tool session URLs.
 
@@ -161,11 +161,11 @@ pnpm package     # writes the .ablx to apps/extension/dist/
 
 The hooks enabled by `git config core.hooksPath .vite-hooks` check the following:
 
-| Hook | Checks |
-| --- | --- |
-| `commit-msg` | Commit message format |
+| Hook         | Checks                                   |
+| ------------ | ---------------------------------------- |
+| `commit-msg` | Commit message format                    |
 | `pre-commit` | `.env*` files are encrypted with dotenvx |
-| `pre-push` | `pnpm typecheck` and `pnpm test` pass |
+| `pre-push`   | `pnpm typecheck` and `pnpm test` pass    |
 
 </details>
 
@@ -175,14 +175,14 @@ The hooks enabled by `git config core.hooksPath .vite-hooks` check the following
 
 A pnpm and Vite+ monorepo. Deployable apps live in `apps/`, shared libraries in `packages/`.
 
-| Path | Contents |
-| --- | --- |
-| `apps/extension` | The Extension loaded by Live: HTTP server, MCP tools, OSC integration, capture |
-| `packages/cypher` | Tokenizer, parser and evaluator for the Cypher subset |
-| `packages/lom-schema` | LOM label definitions, inheritance and the query contract |
-| `packages/env` | zod schema for environment variables |
-| `packages/error`, `packages/log`, `packages/json` | Shared errors, logging, and `bigint`-safe JSON serialization |
-| `packages/tsconfig` | Shared TypeScript configuration |
+| Path                                              | Contents                                                                       |
+| ------------------------------------------------- | ------------------------------------------------------------------------------ |
+| `apps/extension`                                  | The Extension loaded by Live: HTTP server, MCP tools, OSC integration, capture |
+| `packages/cypher`                                 | Tokenizer, parser and evaluator for the Cypher subset                          |
+| `packages/lom-schema`                             | LOM label definitions, inheritance and the query contract                      |
+| `packages/env`                                    | zod schema for environment variables                                           |
+| `packages/error`, `packages/log`, `packages/json` | Shared errors, logging, and `bigint`-safe JSON serialization                   |
+| `packages/tsconfig`                               | Shared TypeScript configuration                                                |
 
 </details>
 
@@ -253,12 +253,12 @@ Issue は [New issue](https://github.com/philtzjp/live-connector/issues/new/choo
 
 [テンプレート](https://github.com/philtzjp/.github/blob/main/.github/ISSUE_TEMPLATE/task.md) には、署名の行と次の 4 つの節が入っています。見出しはそのまま使ってください。規約の検査が見出しを一字一句で照合します。
 
-| 節 | 書くこと |
-| --- | --- |
-| `## 背景` | なぜ必要か。1 行目から `- ` の箇条書きで書きます |
-| `## 作業範囲` | やることの箇条書き |
+| 節                | 書くこと                                                   |
+| ----------------- | ---------------------------------------------------------- |
+| `## 背景`         | なぜ必要か。1 行目から `- ` の箇条書きで書きます           |
+| `## 作業範囲`     | やることの箇条書き                                         |
 | `## 受け入れ条件` | 完了を判断できる条件。`- [ ]` のチェックボックスで書きます |
-| `## 備考` | 参考リンクや注意点。なければ節ごと削除します |
+| `## 備考`         | 参考リンクや注意点。なければ節ごと削除します               |
 
 「〜と思う」「〜が妥当」のような主観的な書き方はせず、確かめられる事実、仕様、制約で書いてください。1 つの Issue が大きくなりすぎる場合は分けてください。
 
@@ -302,27 +302,27 @@ NG  update code ✨
 
 `type` は次のどれかです。`merge` はメンテナーがマージコミットにだけ使います。
 
-| type | 使う場面 |
-| --- | --- |
-| `feat` | 新機能 |
-| `fix` | バグ修正 |
-| `perf` | 性能改善 |
+| type       | 使う場面               |
+| ---------- | ---------------------- |
+| `feat`     | 新機能                 |
+| `fix`      | バグ修正               |
+| `perf`     | 性能改善               |
 | `refactor` | 振る舞いを変えない改善 |
-| `docs` | ドキュメント |
-| `style` | フォーマットなどの修正 |
-| `test` | テスト |
-| `chore` | その他 |
-| `ci` | CI の設定 |
-| `build` | ビルドの設定 |
+| `docs`     | ドキュメント           |
+| `style`    | フォーマットなどの修正 |
+| `test`     | テスト                 |
+| `chore`    | その他                 |
+| `ci`       | CI の設定              |
+| `build`    | ビルドの設定           |
 
 `scope` は変更したディレクトリで決めます。`apps` や `packages` そのもの、`apps/extension` のようなスラッシュ付きの階層、実在しないフォルダ名は使いません。
 
-| 変更した場所 | scope |
-| --- | --- |
-| `apps/extension` | `extension` |
-| `packages/cypher` など `packages/` 配下 | `cypher` のようにパッケージ名 |
+| 変更した場所                                         | scope                                    |
+| ---------------------------------------------------- | ---------------------------------------- |
+| `apps/extension`                                     | `extension`                              |
+| `packages/cypher` など `packages/` 配下              | `cypher` のようにパッケージ名            |
 | `docs/`、`.github/` などリポジトリ直下のディレクトリ | `docs`、`.github` のようにディレクトリ名 |
-| リポジトリ全体 | `repo` |
+| リポジトリ全体                                       | `repo`                                   |
 
 説明は動作で終え、「〜する」「〜を追加」「〜を修正」のように書きます。名詞だけで終えません。カッコ、emoji、「フェーズ」「Phase」、`Co-Authored-By` などの署名、ツールのセッション URL は含めません。
 
@@ -366,11 +366,11 @@ pnpm package     # apps/extension/dist/ に .ablx を生成します
 
 `git config core.hooksPath .vite-hooks` で有効にした hook は、次の内容を検査します。
 
-| hook | 検査する内容 |
-| --- | --- |
-| `commit-msg` | コミットメッセージの形式 |
-| `pre-commit` | `.env*` が dotenvx で暗号化されていること |
-| `pre-push` | `pnpm typecheck` と `pnpm test` が通ること |
+| hook         | 検査する内容                               |
+| ------------ | ------------------------------------------ |
+| `commit-msg` | コミットメッセージの形式                   |
+| `pre-commit` | `.env*` が dotenvx で暗号化されていること  |
+| `pre-push`   | `pnpm typecheck` と `pnpm test` が通ること |
 
 </details>
 
@@ -380,14 +380,14 @@ pnpm package     # apps/extension/dist/ に .ablx を生成します
 
 pnpm と Vite+ のモノレポです。`apps/` にはデプロイするアプリ、`packages/` には共有ライブラリを置きます。
 
-| パス | 内容 |
-| --- | --- |
-| `apps/extension` | Live に読み込まれる Extension 本体。HTTP サーバー、MCP ツール、OSC 連携、録音を含みます |
-| `packages/cypher` | Cypher サブセットの tokenizer、parser、evaluator |
-| `packages/lom-schema` | LOM のラベル定義と継承、クエリの契約 |
-| `packages/env` | 環境変数の zod スキーマ |
-| `packages/error`, `packages/log`, `packages/json` | エラー、ログ、`bigint` を扱える JSON 直列化の共通実装 |
-| `packages/tsconfig` | 共有の TypeScript 設定 |
+| パス                                              | 内容                                                                                    |
+| ------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `apps/extension`                                  | Live に読み込まれる Extension 本体。HTTP サーバー、MCP ツール、OSC 連携、録音を含みます |
+| `packages/cypher`                                 | Cypher サブセットの tokenizer、parser、evaluator                                        |
+| `packages/lom-schema`                             | LOM のラベル定義と継承、クエリの契約                                                    |
+| `packages/env`                                    | 環境変数の zod スキーマ                                                                 |
+| `packages/error`, `packages/log`, `packages/json` | エラー、ログ、`bigint` を扱える JSON 直列化の共通実装                                   |
+| `packages/tsconfig`                               | 共有の TypeScript 設定                                                                  |
 
 </details>
 

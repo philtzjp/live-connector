@@ -12,6 +12,7 @@ import {
     Scene,
     Song,
 } from "@ableton-extensions/sdk"
+
 import type { ServerDeps } from "../deps"
 import { createSdkOnlyRuntime } from "../test-support/fake-runtime"
 import { FakeMcpServer } from "../test-support/fake-server"

@@ -5,7 +5,9 @@
 
 import { mkdir, writeFile } from "node:fs/promises"
 import path from "node:path"
+
 import { AudioTrack } from "@ableton-extensions/sdk"
+
 import { runWithinTransaction } from "./fake-transaction"
 
 export type FakeClip = {

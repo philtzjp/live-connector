@@ -5,6 +5,7 @@
  */
 
 import { BadRequestError } from "@live-connector/error"
+
 import type { OscArg, OscMessage } from "../types/hybrid"
 
 const TYPE_INT32 = "i"

@@ -1,5 +1,6 @@
 import { stat } from "node:fs/promises"
 import path from "node:path"
+
 import { BadRequestError, NotFoundError } from "@live-connector/error"
 
 const AUDIO_EXTENSIONS = new Set([".wav", ".aif", ".aiff", ".mp3", ".flac", ".ogg", ".m4a", ".aac"])

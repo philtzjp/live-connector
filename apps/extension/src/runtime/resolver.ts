@@ -5,6 +5,7 @@
  */
 
 import { HybridError } from "@live-connector/error"
+
 import type { OscRoutingAdapter } from "../osc/routing"
 
 /** 一時録音トラックの OSC index を解決する。 */

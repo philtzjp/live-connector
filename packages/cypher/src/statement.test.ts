@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+
 import { parseQuery, parseStatement } from "./parser"
 
 describe("parseStatement", () => {

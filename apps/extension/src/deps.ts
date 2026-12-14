@@ -1,5 +1,6 @@
 import type { ExtensionContext } from "@ableton-extensions/sdk"
 import type { Logger } from "@live-connector/log"
+
 import type { HybridRuntime } from "./runtime/runtime"
 
 /** このextensionが対象とする Extensions API バージョン。 */

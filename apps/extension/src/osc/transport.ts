@@ -4,6 +4,7 @@
  */
 
 import { HybridError } from "@live-connector/error"
+
 import type { OscClient } from "./client"
 import { expectSongBoolean, expectSongNumber, OSC_SONG_ENDPOINTS } from "./protocol"
 import { converge, convergeNumber } from "./verify"

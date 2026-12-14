@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+
 import { getNodeDef, isSubtypeOf, propertiesForLabel } from "./helpers"
 
 describe("isSubtypeOf", () => {

@@ -1,6 +1,7 @@
 import { type ActivationContext, initialize } from "@ableton-extensions/sdk"
 import { loadEnv } from "@live-connector/env"
 import { createLogger } from "@live-connector/log"
+
 import { API_VERSION } from "./deps"
 import { installCrashGuard } from "./runtime/crash-guard"
 import { HybridRuntime } from "./runtime/runtime"

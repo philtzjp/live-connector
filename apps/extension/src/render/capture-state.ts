@@ -5,6 +5,7 @@
  */
 
 import type { Logger } from "@live-connector/log"
+
 import type { OscTransportAdapter } from "../osc/transport"
 import type { AppliedSetting, CaptureBeforeState } from "../types/hybrid"
 

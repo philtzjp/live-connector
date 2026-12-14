@@ -1,4 +1,5 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js"
+
 import type { ServerDeps } from "../deps"
 import { registerDoTool } from "../tools/do"
 import { registerMetaTool } from "../tools/meta"

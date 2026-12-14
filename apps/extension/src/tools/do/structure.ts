@@ -1,5 +1,6 @@
 import { Chain, Clip, type Device, Track } from "@ableton-extensions/sdk"
 import { BadRequestError } from "@live-connector/error"
+
 import type { TargetApiVersion } from "../../deps"
 import type { LomNode } from "../../lom/adapter"
 import { type ToolResult, textResult } from "../common"

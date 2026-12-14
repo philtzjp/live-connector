@@ -5,6 +5,7 @@
  */
 
 import { HybridError, NotFoundError } from "@live-connector/error"
+
 import type { OscClient } from "./client"
 import {
     expectSendNumber,

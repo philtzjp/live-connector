@@ -7,6 +7,7 @@ import {
     type WriteValue,
 } from "@live-connector/cypher"
 import { BadRequestError } from "@live-connector/error"
+
 import type { ServerDeps } from "../../deps"
 import type { LomNode } from "../../lom/adapter"
 import { createAdapterFromDeps, isVirtualLabel } from "../../lom/create-adapter"

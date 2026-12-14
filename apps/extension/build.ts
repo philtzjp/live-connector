@@ -1,5 +1,7 @@
 import * as fs from "node:fs"
+
 import * as esbuild from "esbuild"
+
 import type { ExtensionManifest } from "./src/types/manifest"
 
 const manifest = JSON.parse(fs.readFileSync("manifest.json", "utf8")) as ExtensionManifest

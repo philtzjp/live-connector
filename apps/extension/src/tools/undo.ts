@@ -2,6 +2,7 @@ import { Clip, ClipSlot, Device, Scene, Track } from "@ableton-extensions/sdk"
 import { NotFoundError, toMcpError } from "@live-connector/error"
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js"
 import { z } from "zod"
+
 import type { ServerDeps, TargetApiVersion } from "../deps"
 import { createAdapterFromDeps } from "../lom/create-adapter"
 import { findNodeByIdentity } from "../undo/locate"

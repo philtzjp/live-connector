@@ -1,7 +1,9 @@
 import { spawn } from "node:child_process"
 import * as fs from "node:fs"
 import * as path from "node:path"
+
 import { createLogger } from "@live-connector/log"
+
 import type { ExtensionManifest } from "./src/types/manifest"
 
 const manifest_path = path.resolve("manifest.json")

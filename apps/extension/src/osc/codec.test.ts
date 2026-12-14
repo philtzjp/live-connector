@@ -1,5 +1,6 @@
 import { BadRequestError } from "@live-connector/error"
 import { describe, expect, it } from "vitest"
+
 import { decodeOscMessage, encodeOscMessage } from "./codec"
 
 describe("OSC codec", () => {

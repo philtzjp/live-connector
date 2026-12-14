@@ -5,6 +5,7 @@
  */
 
 import type { Logger } from "@live-connector/log"
+
 import type { OscDatagramTransport } from "../osc/client"
 import { decodeOscMessage, encodeOscMessage } from "../osc/codec"
 import { MONITOR_STATE_OFF, OSC_SONG_ENDPOINTS, OSC_TRACK_ENDPOINTS } from "../osc/protocol"

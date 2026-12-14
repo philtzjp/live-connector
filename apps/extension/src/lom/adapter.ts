@@ -32,6 +32,7 @@ import {
     propertiesForLabel,
     startable_labels,
 } from "@live-connector/lom-schema"
+
 import type { TargetApiVersion } from "../deps"
 import type { VirtualLabelSources, VirtualNode } from "./create-adapter"
 
@@ -182,60 +183,56 @@ export class LomGraphAdapter implements GraphAdapter<LomNode> {
         }
         if (label === "WriteEvent") {
             const events = await this.virtual_sources.listWriteEvents()
-            return events.map(
-                (event): VirtualNode => ({
-                    type: "virtual",
-                    label: "WriteEvent",
+            return events.map((event): VirtualNode => ({
+                type: "virtual",
+                label: "WriteEvent",
+                id: event.id,
+                properties: {
                     id: event.id,
-                    properties: {
-                        id: event.id,
-                        time: event.time,
-                        kind: event.kind,
-                        statement: event.statement,
-                        undoable: event.undoable,
-                        status: event.status,
-                    },
-                }),
-            )
+                    time: event.time,
+                    kind: event.kind,
+                    statement: event.statement,
+                    undoable: event.undoable,
+                    status: event.status,
+                },
+            }))
         }
         if (label === "RenderJob") {
             const jobs = await this.virtual_sources.listRenderJobs()
-            return jobs.map(
-                (job): VirtualNode => ({
-                    type: "virtual",
-                    label: "RenderJob",
+            return jobs.map((job): VirtualNode => ({
+                type: "virtual",
+                label: "RenderJob",
+                id: job.id,
+                properties: {
                     id: job.id,
-                    properties: {
-                        id: job.id,
-                        status: job.status,
-                        source: job.source,
-                        method: job.method,
-                        phase: job.phase,
-                        audioStatus: job.audioStatus,
-                        cleanupStatus: job.cleanupStatus,
-                        startTime: job.startTime,
-                        endTime: job.endTime,
-                        duration: job.duration,
-                        ...(job.durationSeconds !== undefined
-                            ? { durationSeconds: job.durationSeconds }
-                            : {}),
-                        ...(job.filePath !== undefined ? { filePath: job.filePath } : {}),
-                        ...(job.error !== undefined ? { error: job.error } : {}),
-                        ...(job.progressCurrentBeat !== undefined
-                            ? { progressCurrentBeat: job.progressCurrentBeat }
-                            : {}),
-                        ...(job.progressEndBeat !== undefined
-                            ? { progressEndBeat: job.progressEndBeat }
-                            : {}),
-                        ...(job.progressFraction !== undefined
-                            ? { progressFraction: job.progressFraction }
-                            : {}),
-                        ...(job.captureTrackRetained !== undefined
-                            ? { captureTrackRetained: job.captureTrackRetained }
-                            : {}),
-                    },
-                }),
-            )
+                    status: job.status,
+                    source: job.source,
+                    method: job.method,
+                    phase: job.phase,
+                    audioStatus: job.audioStatus,
+                    cleanupStatus: job.cleanupStatus,
+                    startTime: job.startTime,
+                    endTime: job.endTime,
+                    duration: job.duration,
+                    ...(job.durationSeconds !== undefined
+                        ? { durationSeconds: job.durationSeconds }
+                        : {}),
+                    ...(job.filePath !== undefined ? { filePath: job.filePath } : {}),
+                    ...(job.error !== undefined ? { error: job.error } : {}),
+                    ...(job.progressCurrentBeat !== undefined
+                        ? { progressCurrentBeat: job.progressCurrentBeat }
+                        : {}),
+                    ...(job.progressEndBeat !== undefined
+                        ? { progressEndBeat: job.progressEndBeat }
+                        : {}),
+                    ...(job.progressFraction !== undefined
+                        ? { progressFraction: job.progressFraction }
+                        : {}),
+                    ...(job.captureTrackRetained !== undefined
+                        ? { captureTrackRetained: job.captureTrackRetained }
+                        : {}),
+                },
+            }))
         }
         if (label === "Transport") {
             const transport = await this.virtual_sources.readTransport()

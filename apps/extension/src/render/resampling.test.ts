@@ -1,6 +1,7 @@
 import { mkdtemp } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import path from "node:path"
+
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 vi.mock("@ableton-extensions/sdk", () => import("../test-support/fake-sdk"))

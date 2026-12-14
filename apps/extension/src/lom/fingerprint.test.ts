@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest"
 vi.mock("@ableton-extensions/sdk", () => import("../test-support/fake-sdk"))
 
 import { MidiTrack } from "@ableton-extensions/sdk"
+
 import { collectSetFeatures, type SetFeatures, structureDigest } from "./fingerprint"
 
 const base: SetFeatures = {

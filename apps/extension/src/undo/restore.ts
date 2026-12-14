@@ -2,6 +2,7 @@ import type { NoteDescription } from "@ableton-extensions/sdk"
 import { MidiClip } from "@ableton-extensions/sdk"
 import type { ScalarValue } from "@live-connector/cypher"
 import { NotFoundError } from "@live-connector/error"
+
 import type { ServerDeps, TargetApiVersion } from "../deps"
 import { LomGraphAdapter, type LomNode } from "../lom/adapter"
 import { objectIdentity } from "./identity"

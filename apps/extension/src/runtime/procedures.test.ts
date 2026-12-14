@@ -1,5 +1,6 @@
 import { BadRequestError, HybridError } from "@live-connector/error"
 import { describe, expect, it } from "vitest"
+
 import { findAllowedProcedures, validateProcedureCall } from "./procedures"
 
 describe("validateProcedureCall", () => {

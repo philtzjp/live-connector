@@ -18,6 +18,7 @@ import {
 } from "node:stream/web"
 import { URL, URLSearchParams } from "node:url"
 import { TextDecoder, TextEncoder } from "node:util"
+
 import { FormData, fetch, Headers, Request, Response } from "undici"
 
 const target = globalThis as unknown as Record<string, unknown>

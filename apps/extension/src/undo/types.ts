@@ -1,5 +1,6 @@
 import type { NoteDescription } from "@ableton-extensions/sdk"
 import type { ScalarValue } from "@live-connector/cypher"
+
 import type { UndoableLevel } from "../tools/common"
 
 export type InverseSetTarget = {

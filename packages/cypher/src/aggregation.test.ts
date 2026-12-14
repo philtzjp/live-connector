@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+
 import { evaluate } from "./evaluator"
 import { parseQuery } from "./parser"
 import { FakeGraph, type FakeNode } from "./test-support/fake-graph"

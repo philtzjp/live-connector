@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest"
+
 import type { ServerDeps } from "../deps"
 
 // SDK 実体をロードせずに register* を通す。version.ts の注入はグローバルで代替する。

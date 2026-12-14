@@ -1,6 +1,7 @@
 import type { Clip, MidiClip, NoteDescription } from "@ableton-extensions/sdk"
 import { BadRequestError } from "@live-connector/error"
 import { z } from "zod"
+
 import type { TargetApiVersion } from "../../deps"
 
 export const noteSchema = z.object({
