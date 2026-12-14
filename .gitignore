@@ -30,3 +30,6 @@ dist/
 *.log
 
 Fable5.txt
+
+.agents/skills/
+.claude/skills/
