@@ -1,25 +1,25 @@
-import * as fs from "node:fs"
+import * as fs from "node:fs";
 
-import * as esbuild from "esbuild"
+import * as esbuild from "esbuild";
 
-import type { ExtensionManifest } from "./src/types/manifest"
+import type { ExtensionManifest } from "./src/types/manifest.ts";
 
-const manifest = JSON.parse(fs.readFileSync("manifest.json", "utf8")) as ExtensionManifest
-const production = process.argv.includes("--production")
+const manifest = JSON.parse(fs.readFileSync("manifest.json", "utf8")) as ExtensionManifest;
+const production = process.argv.includes("--production");
 
-const version = fs.readFileSync("../../VERSION", "utf8").trim()
+const version = fs.readFileSync("../../VERSION", "utf8").trim();
 const packageVersion = (
-    JSON.parse(fs.readFileSync("package.json", "utf8")) as { version?: unknown }
-).version
+  JSON.parse(fs.readFileSync("package.json", "utf8")) as { version?: unknown }
+).version;
 if (manifest.version !== version) {
-    throw new Error(
-        `manifest.json version "${manifest.version}" does not match VERSION "${version}"`,
-    )
+  throw new Error(
+    `manifest.json version "${manifest.version}" does not match VERSION "${version}"`,
+  );
 }
 if (packageVersion !== version) {
-    throw new Error(
-        `package.json version "${String(packageVersion)}" does not match VERSION "${version}"`,
-    )
+  throw new Error(
+    `package.json version "${String(packageVersion)}" does not match VERSION "${version}"`,
+  );
 }
 
 const globalsBanner = `(function(){
@@ -56,20 +56,20 @@ const globalsBanner = `(function(){
   set("DOMException", tryReq("domexception"));
   var u = tryReq("undici");
   if (u) { ["Request","Response","Headers","FormData","File","fetch","WebSocket"].forEach(function(k){ set(k, u[k]); }); }
-}());`
+}());`;
 
 await esbuild.build({
-    entryPoints: ["src/extension.ts"],
-    outfile: manifest.entry,
-    bundle: true,
-    format: "cjs",
-    platform: "node",
-    banner: { js: globalsBanner },
-    inject: ["src/polyfill.ts"],
-    define: { global: "globalThis", __LIVE_CONNECTOR_VERSION__: JSON.stringify(version) },
-    supported: { "dynamic-import": false },
-    sourcesContent: false,
-    logLevel: "info",
-    minify: production,
-    sourcemap: !production,
-})
+  entryPoints: ["src/extension.ts"],
+  outfile: manifest.entry,
+  bundle: true,
+  format: "cjs",
+  platform: "node",
+  banner: { js: globalsBanner },
+  inject: ["src/polyfill.ts"],
+  define: { global: "globalThis", __LIVE_CONNECTOR_VERSION__: JSON.stringify(version) },
+  supported: { "dynamic-import": false },
+  sourcesContent: false,
+  logLevel: "info",
+  minify: production,
+  sourcemap: !production,
+});

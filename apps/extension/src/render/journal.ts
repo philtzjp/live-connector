@@ -1,85 +1,83 @@
-import { mkdir, readdir, readFile, rename, rm, writeFile } from "node:fs/promises"
-import path from "node:path"
+import { mkdir, readdir, readFile, rename, rm, writeFile } from "node:fs/promises";
+import path from "node:path";
 
-import { HybridError } from "@live-connector/error"
+import { HybridError } from "@live-connector/error";
 
-import type { ServerDeps } from "../deps"
-import type { CaptureJournal } from "../types/hybrid"
+import type { ServerDeps } from "../deps.ts";
+import type { CaptureJournal } from "../types/hybrid.ts";
 
-const RENDERS_DIRECTORY_NAME = "renders"
-const JOURNAL_FILE_NAME = "recovery.json"
+const RENDERS_DIRECTORY_NAME = "renders";
+const JOURNAL_FILE_NAME = "recovery.json";
 
 function rendersDirectory(deps: ServerDeps): string {
-    const storage = deps.context.environment.storageDirectory
-    if (storage === undefined || storage.length === 0) {
-        throw new HybridError(
-            "ARTIFACT_STORAGE_UNAVAILABLE",
-            "Ableton Extensions SDK did not provide environment.storageDirectory",
-        )
-    }
-    return path.join(storage, RENDERS_DIRECTORY_NAME)
+  const storage = deps.context.environment.storageDirectory;
+  if (storage === undefined || storage.length === 0) {
+    throw new HybridError(
+      "ARTIFACT_STORAGE_UNAVAILABLE",
+      "Ableton Extensions SDK did not provide environment.storageDirectory",
+    );
+  }
+  return path.join(storage, RENDERS_DIRECTORY_NAME);
 }
 
 function journalDirectory(deps: ServerDeps, job_id: string): string {
-    return path.join(rendersDirectory(deps), job_id)
+  return path.join(rendersDirectory(deps), job_id);
 }
 
 function journalFilePath(deps: ServerDeps, job_id: string): string {
-    return path.join(journalDirectory(deps, job_id), JOURNAL_FILE_NAME)
+  return path.join(journalDirectory(deps, job_id), JOURNAL_FILE_NAME);
 }
 
 export async function writeJournal(deps: ServerDeps, journal: CaptureJournal): Promise<void> {
-    const directory = journalDirectory(deps, journal.jobId)
-    await mkdir(directory, { recursive: true })
-    const updated: CaptureJournal = { ...journal, updatedAt: new Date().toISOString() }
-    const temp_path = `${journalFilePath(deps, journal.jobId)}.tmp`
-    await writeFile(temp_path, `${JSON.stringify(updated, null, 2)}\n`, "utf8")
-    await rename(temp_path, journalFilePath(deps, journal.jobId))
+  const directory = journalDirectory(deps, journal.jobId);
+  await mkdir(directory, { recursive: true });
+  const updated: CaptureJournal = { ...journal, updatedAt: new Date().toISOString() };
+  const temp_path = `${journalFilePath(deps, journal.jobId)}.tmp`;
+  await writeFile(temp_path, `${JSON.stringify(updated, null, 2)}\n`, "utf8");
+  await rename(temp_path, journalFilePath(deps, journal.jobId));
 }
 
 export async function readJournal(
-    deps: ServerDeps,
-    job_id: string,
+  deps: ServerDeps,
+  job_id: string,
 ): Promise<CaptureJournal | null> {
-    try {
-        const raw = await readFile(journalFilePath(deps, job_id), "utf8")
-        return JSON.parse(raw) as CaptureJournal
-    } catch (error) {
-        if (isMissing(error)) {
-            return null
-        }
-        throw error
+  try {
+    const raw = await readFile(journalFilePath(deps, job_id), "utf8");
+    return JSON.parse(raw) as CaptureJournal;
+  } catch (error) {
+    if (isMissing(error)) {
+      return null;
     }
+    throw error;
+  }
 }
 
 export async function listJournals(deps: ServerDeps): Promise<CaptureJournal[]> {
-    let entries: string[]
-    try {
-        entries = await readdir(rendersDirectory(deps))
-    } catch (error) {
-        if (isMissing(error)) {
-            return []
-        }
-        throw error
+  let entries: string[];
+  try {
+    entries = await readdir(rendersDirectory(deps));
+  } catch (error) {
+    if (isMissing(error)) {
+      return [];
     }
-    const journals: CaptureJournal[] = []
-    for (const entry of entries) {
-        const journal = await readJournal(deps, entry)
-        if (journal !== null) {
-            journals.push(journal)
-        }
+    throw error;
+  }
+  const journals: CaptureJournal[] = [];
+  for (const entry of entries) {
+    const journal = await readJournal(deps, entry);
+    if (journal !== null) {
+      journals.push(journal);
     }
-    return journals
+  }
+  return journals;
 }
 
 export async function deleteJournal(deps: ServerDeps, job_id: string): Promise<void> {
-    await rm(journalFilePath(deps, job_id), { force: true })
+  await rm(journalFilePath(deps, job_id), { force: true });
 }
 
 function isMissing(error: unknown): boolean {
-    return (
-        typeof error === "object" &&
-        error !== null &&
-        (error as { code?: unknown }).code === "ENOENT"
-    )
+  return (
+    typeof error === "object" && error !== null && (error as { code?: unknown }).code === "ENOENT"
+  );
 }

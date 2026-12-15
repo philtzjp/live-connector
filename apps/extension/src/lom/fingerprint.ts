@@ -1,92 +1,87 @@
-import {
-    AudioTrack,
-    type ExtensionContext,
-    MidiTrack,
-    type Song,
-    type Track,
-} from "@ableton-extensions/sdk"
+import { AudioTrack, MidiTrack } from "@ableton-extensions/sdk";
+import type { ExtensionContext, Song, Track } from "@ableton-extensions/sdk";
 
-import type { TargetApiVersion } from "../deps"
+import type { TargetApiVersion } from "../deps.ts";
 
-type V = TargetApiVersion
+type V = TargetApiVersion;
 
 export type TrackFeature = {
-    name: string
-    kind: string
-    arrangementClipCount: number
-    sessionClipCount: number
-    deviceCount: number
-}
+  name: string;
+  kind: string;
+  arrangementClipCount: number;
+  sessionClipCount: number;
+  deviceCount: number;
+};
 
 export type SetFeatures = {
-    trackCount: number
-    sceneCount: number
-    cuePointCount: number
-    tracks: TrackFeature[]
-}
+  trackCount: number;
+  sceneCount: number;
+  cuePointCount: number;
+  tracks: TrackFeature[];
+};
 
 export type SetIdentity = {
-    storageDirectory: string | null
-    songHandle: string
-    sdkNote: string
-}
+  storageDirectory: string | null;
+  songHandle: string;
+  sdkNote: string;
+};
 
 const SDK_IDENTITY_NOTE =
-    "Ableton Extensions SDK v1.0.0-beta.0 does not expose the Live Set name or file path. songHandle changes when the extension host reconnects to a different Set; structureDigest changes when the track/clip/device structure changes."
+  "Ableton Extensions SDK v1.0.0-beta.0 does not expose the Live Set name or file path. songHandle changes when the extension host reconnects to a different Set; structureDigest changes when the track/clip/device structure changes.";
 
 function trackKind(track: Track<V>): string {
-    if (track instanceof MidiTrack) {
-        return "midi"
-    }
-    if (track instanceof AudioTrack) {
-        return "audio"
-    }
-    return "other"
+  if (track instanceof MidiTrack) {
+    return "midi";
+  }
+  if (track instanceof AudioTrack) {
+    return "audio";
+  }
+  return "other";
 }
 
 export function collectSetFeatures(song: Song<V>): SetFeatures {
-    const tracks = song.tracks.map((track) => ({
-        name: track.name,
-        kind: trackKind(track),
-        arrangementClipCount: track.arrangementClips.length,
-        sessionClipCount: track.clipSlots.filter((slot) => slot.clip !== null).length,
-        deviceCount: track.devices.length,
-    }))
-    return {
-        trackCount: song.tracks.length,
-        sceneCount: song.scenes.length,
-        cuePointCount: song.cuePoints.length,
-        tracks,
-    }
+  const tracks = song.tracks.map((track) => ({
+    name: track.name,
+    kind: trackKind(track),
+    arrangementClipCount: track.arrangementClips.length,
+    sessionClipCount: track.clipSlots.filter((slot) => slot.clip !== null).length,
+    deviceCount: track.devices.length,
+  }));
+  return {
+    trackCount: song.tracks.length,
+    sceneCount: song.scenes.length,
+    cuePointCount: song.cuePoints.length,
+    tracks,
+  };
 }
 
 export function structureDigest(features: SetFeatures): string {
-    const parts = [
-        `t:${features.trackCount}`,
-        `s:${features.sceneCount}`,
-        `c:${features.cuePointCount}`,
-        ...features.tracks.map(
-            (track, index) =>
-                `${index}=${track.kind}:${track.name}:a${track.arrangementClipCount}:s${track.sessionClipCount}:d${track.deviceCount}`,
-        ),
-    ]
-    const joined = parts.join("|")
-    let hash = 5381
-    for (let index = 0; index < joined.length; index++) {
-        hash = ((hash << 5) + hash + joined.charCodeAt(index)) >>> 0
-    }
-    return hash.toString(16).padStart(8, "0")
+  const parts = [
+    `t:${features.trackCount}`,
+    `s:${features.sceneCount}`,
+    `c:${features.cuePointCount}`,
+    ...features.tracks.map(
+      (track, index) =>
+        `${index}=${track.kind}:${track.name}:a${track.arrangementClipCount}:s${track.sessionClipCount}:d${track.deviceCount}`,
+    ),
+  ];
+  const joined = parts.join("|");
+  let hash = 5381;
+  for (let index = 0; index < joined.length; index++) {
+    hash = ((hash << 5) + hash + joined.charCodeAt(index)) >>> 0;
+  }
+  return hash.toString(16).padStart(8, "0");
 }
 
 export function serializeSongHandle(handle: { id: bigint }): string {
-    return String(handle.id)
+  return String(handle.id);
 }
 
 export function setIdentity(context: ExtensionContext<V>): SetIdentity {
-    const storage = context.environment.storageDirectory
-    return {
-        storageDirectory: storage === undefined || storage.length === 0 ? null : storage,
-        songHandle: serializeSongHandle(context.application.song.handle),
-        sdkNote: SDK_IDENTITY_NOTE,
-    }
+  const storage = context.environment.storageDirectory;
+  return {
+    storageDirectory: storage === undefined || storage.length === 0 ? null : storage,
+    songHandle: serializeSongHandle(context.application.song.handle),
+    sdkNote: SDK_IDENTITY_NOTE,
+  };
 }
