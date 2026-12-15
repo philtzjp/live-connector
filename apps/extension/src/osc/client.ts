@@ -1,229 +1,227 @@
-import dgram from "node:dgram"
+import dgram from "node:dgram";
 
-import { HybridError } from "@live-connector/error"
-import { createLogger, type Logger } from "@live-connector/log"
+import { HybridError } from "@live-connector/error";
+import { createLogger } from "@live-connector/log";
+import type { Logger } from "@live-connector/log";
 
-import type { OscArg, OscMessage, OscSettings } from "../types/hybrid"
-import { decodeOscMessage, encodeOscMessage } from "./codec"
+import type { OscArg, OscMessage, OscSettings } from "../types/hybrid.ts";
+import { decodeOscMessage, encodeOscMessage } from "./codec.ts";
 
 export type OscDatagramTransport = {
-    bind(): Promise<void>
-    send(payload: Buffer, host: string, port: number): void
-    onMessage(listener: (payload: Buffer) => void): void
-    close(): Promise<void>
-}
+  bind(): Promise<void>;
+  send(payload: Buffer, host: string, port: number): void;
+  onMessage(listener: (payload: Buffer) => void): void;
+  close(): Promise<void>;
+};
 
 export function createDgramTransport(settings: OscSettings, log: Logger): OscDatagramTransport {
-    const socket = dgram.createSocket("udp4")
-    let message_listener: ((payload: Buffer) => void) | null = null
+  const socket = dgram.createSocket("udp4");
+  let message_listener: ((payload: Buffer) => void) | null = null;
 
-    socket.on("message", (payload) => {
-        message_listener?.(payload)
-    })
-    socket.on("error", (error) => {
-        log.error("OSC socket error", { error: String(error) })
-    })
+  socket.on("message", (payload) => {
+    message_listener?.(payload);
+  });
+  socket.on("error", (error) => {
+    log.error("OSC socket error", { error: String(error) });
+  });
 
-    return {
-        bind() {
-            return new Promise<void>((resolve, reject) => {
-                const on_bind_error = (error: NodeJS.ErrnoException) => {
-                    socket.off("listening", on_bind_success)
-                    reject(error)
-                }
-                const on_bind_success = () => {
-                    socket.off("error", on_bind_error)
-                    resolve()
-                }
-                socket.once("error", on_bind_error)
-                socket.once("listening", on_bind_success)
-                socket.bind(settings.replyPort, settings.host)
-            })
-        },
-        send(payload, host, port) {
-            socket.send(payload, port, host)
-        },
-        onMessage(listener) {
-            message_listener = listener
-        },
-        close() {
-            return new Promise<void>((resolve) => {
-                try {
-                    socket.close(() => resolve())
-                } catch {
-                    resolve()
-                }
-            })
-        },
-    }
+  return {
+    bind() {
+      return new Promise<void>((resolve, reject) => {
+        const on_bind_error = (error: NodeJS.ErrnoException) => {
+          socket.off("listening", on_bind_success);
+          reject(error);
+        };
+        const on_bind_success = () => {
+          socket.off("error", on_bind_error);
+          resolve();
+        };
+        socket.once("error", on_bind_error);
+        socket.once("listening", on_bind_success);
+        socket.bind(settings.replyPort, settings.host);
+      });
+    },
+    send(payload, host, port) {
+      socket.send(payload, port, host);
+    },
+    onMessage(listener) {
+      message_listener = listener;
+    },
+    close() {
+      return new Promise<void>((resolve) => {
+        try {
+          socket.close(() => resolve());
+        } catch {
+          resolve();
+        }
+      });
+    },
+  };
 }
 
 type PendingRequest = {
-    address: string
-    args: OscArg[]
-    resolve: (message: OscMessage) => void
-    reject: (error: unknown) => void
-    retries_left: number
-    timer: NodeJS.Timeout | undefined
-}
+  address: string;
+  args: OscArg[];
+  resolve: (message: OscMessage) => void;
+  reject: (error: unknown) => void;
+  retries_left: number;
+  timer: NodeJS.Timeout | undefined;
+};
 
-const GET_RETRY_LIMIT = 2
+const GET_RETRY_LIMIT = 2;
 
 export class OscClient {
-    private readonly transport: OscDatagramTransport
-    private readonly settings: OscSettings
-    private readonly log: Logger
-    private readonly queues = new Map<string, PendingRequest[]>()
-    private started = false
-    private last_reply_at: number | null = null
+  private readonly transport: OscDatagramTransport;
+  private readonly settings: OscSettings;
+  private readonly log: Logger;
+  private readonly queues = new Map<string, PendingRequest[]>();
+  private started = false;
+  private last_reply_at: number | null = null;
 
-    constructor(transport: OscDatagramTransport, settings: OscSettings, log?: Logger) {
-        this.transport = transport
-        this.settings = settings
-        this.log = log ?? createLogger("osc")
+  constructor(transport: OscDatagramTransport, settings: OscSettings, log?: Logger) {
+    this.transport = transport;
+    this.settings = settings;
+    this.log = log ?? createLogger("osc");
+  }
+
+  async start(): Promise<void> {
+    if (this.started) {
+      return;
     }
-
-    async start(): Promise<void> {
-        if (this.started) {
-            return
-        }
-        try {
-            await this.transport.bind()
-        } catch (error) {
-            const code = (error as NodeJS.ErrnoException).code
-            if (code === "EADDRINUSE") {
-                throw new HybridError(
-                    "OSC_PORT_IN_USE",
-                    `OSC reply port ${this.settings.replyPort} is already in use`,
-                )
-            }
-            throw new HybridError(
-                "OSC_UNAVAILABLE",
-                `Failed to bind OSC reply port: ${String(error)}`,
-            )
-        }
-        this.transport.onMessage((payload) => this.handleMessage(payload))
-        this.started = true
+    try {
+      await this.transport.bind();
+    } catch (error) {
+      const code = (error as NodeJS.ErrnoException).code;
+      if (code === "EADDRINUSE") {
+        throw new HybridError(
+          "OSC_PORT_IN_USE",
+          `OSC reply port ${this.settings.replyPort} is already in use`,
+        );
+      }
+      throw new HybridError("OSC_UNAVAILABLE", `Failed to bind OSC reply port: ${String(error)}`);
     }
+    this.transport.onMessage((payload) => this.handleMessage(payload));
+    this.started = true;
+  }
 
-    async stop(): Promise<void> {
-        for (const queue of this.queues.values()) {
-            for (const pending of queue) {
-                if (pending.timer !== undefined) {
-                    clearTimeout(pending.timer)
-                }
-                pending.reject(new HybridError("OSC_UNAVAILABLE", "OSC client stopped"))
-            }
-        }
-        this.queues.clear()
-        this.started = false
-        await this.transport.close()
-    }
-
-    isStarted(): boolean {
-        return this.started
-    }
-
-    lastReplyAt(): number | null {
-        return this.last_reply_at
-    }
-
-    request(
-        address: string,
-        args: OscArg[] = [],
-        options: { retries?: number } = {},
-    ): Promise<OscMessage> {
-        if (!this.started) {
-            return Promise.reject(new HybridError("OSC_UNAVAILABLE", "OSC client is not connected"))
-        }
-        return new Promise<OscMessage>((resolve, reject) => {
-            const pending: PendingRequest = {
-                address,
-                args,
-                resolve,
-                reject,
-                retries_left: options.retries ?? GET_RETRY_LIMIT,
-                timer: undefined,
-            }
-            const queue = this.queues.get(address) ?? []
-            const was_empty = queue.length === 0
-            queue.push(pending)
-            this.queues.set(address, queue)
-            if (was_empty) {
-                this.dispatch(pending)
-            }
-        })
-    }
-
-    send(address: string, args: OscArg[] = []): void {
-        if (!this.started) {
-            throw new HybridError("OSC_UNAVAILABLE", "OSC client is not connected")
-        }
-        this.transport.send(
-            encodeOscMessage({ address, args }),
-            this.settings.host,
-            this.settings.sendPort,
-        )
-    }
-
-    private dispatch(pending: PendingRequest): void {
-        this.transport.send(
-            encodeOscMessage({ address: pending.address, args: pending.args }),
-            this.settings.host,
-            this.settings.sendPort,
-        )
-        pending.timer = setTimeout(() => this.onTimeout(pending), this.settings.timeoutMs)
-    }
-
-    private onTimeout(pending: PendingRequest): void {
-        const queue = this.queues.get(pending.address)
-        if (queue === undefined || queue[0] !== pending) {
-            return
-        }
-        if (pending.retries_left > 0) {
-            pending.retries_left -= 1
-            this.log.debug("OSC request timed out; retrying", { address: pending.address })
-            this.dispatch(pending)
-            return
-        }
-        queue.shift()
-        pending.reject(
-            new HybridError("OSC_UNAVAILABLE", `OSC request to "${pending.address}" timed out`),
-        )
-        this.advance(pending.address, queue)
-    }
-
-    private handleMessage(payload: Buffer): void {
-        let message: OscMessage
-        try {
-            message = decodeOscMessage(payload)
-        } catch (error) {
-            this.log.warn("Discarded malformed OSC datagram", { error: String(error) })
-            return
-        }
-        this.last_reply_at = Date.now()
-        const queue = this.queues.get(message.address)
-        const pending = queue?.[0]
-        if (queue === undefined || pending === undefined) {
-            this.log.debug("OSC reply without pending request", { address: message.address })
-            return
-        }
+  async stop(): Promise<void> {
+    for (const queue of this.queues.values()) {
+      for (const pending of queue) {
         if (pending.timer !== undefined) {
-            clearTimeout(pending.timer)
+          clearTimeout(pending.timer);
         }
-        queue.shift()
-        pending.resolve(message)
-        this.advance(message.address, queue)
+        pending.reject(new HybridError("OSC_UNAVAILABLE", "OSC client stopped"));
+      }
     }
+    this.queues.clear();
+    this.started = false;
+    await this.transport.close();
+  }
 
-    private advance(address: string, queue: PendingRequest[]): void {
-        if (queue.length === 0) {
-            this.queues.delete(address)
-            return
-        }
-        const next = queue[0]
-        if (next !== undefined) {
-            this.dispatch(next)
-        }
+  isStarted(): boolean {
+    return this.started;
+  }
+
+  lastReplyAt(): number | null {
+    return this.last_reply_at;
+  }
+
+  request(
+    address: string,
+    args: OscArg[] = [],
+    options: { retries?: number } = {},
+  ): Promise<OscMessage> {
+    if (!this.started) {
+      return Promise.reject(new HybridError("OSC_UNAVAILABLE", "OSC client is not connected"));
     }
+    return new Promise<OscMessage>((resolve, reject) => {
+      const pending: PendingRequest = {
+        address,
+        args,
+        resolve,
+        reject,
+        retries_left: options.retries ?? GET_RETRY_LIMIT,
+        timer: undefined,
+      };
+      const queue = this.queues.get(address) ?? [];
+      const was_empty = queue.length === 0;
+      queue.push(pending);
+      this.queues.set(address, queue);
+      if (was_empty) {
+        this.dispatch(pending);
+      }
+    });
+  }
+
+  send(address: string, args: OscArg[] = []): void {
+    if (!this.started) {
+      throw new HybridError("OSC_UNAVAILABLE", "OSC client is not connected");
+    }
+    this.transport.send(
+      encodeOscMessage({ address, args }),
+      this.settings.host,
+      this.settings.sendPort,
+    );
+  }
+
+  private dispatch(pending: PendingRequest): void {
+    this.transport.send(
+      encodeOscMessage({ address: pending.address, args: pending.args }),
+      this.settings.host,
+      this.settings.sendPort,
+    );
+    pending.timer = setTimeout(() => this.onTimeout(pending), this.settings.timeoutMs);
+  }
+
+  private onTimeout(pending: PendingRequest): void {
+    const queue = this.queues.get(pending.address);
+    if (queue === undefined || queue[0] !== pending) {
+      return;
+    }
+    if (pending.retries_left > 0) {
+      pending.retries_left -= 1;
+      this.log.debug("OSC request timed out; retrying", { address: pending.address });
+      this.dispatch(pending);
+      return;
+    }
+    queue.shift();
+    pending.reject(
+      new HybridError("OSC_UNAVAILABLE", `OSC request to "${pending.address}" timed out`),
+    );
+    this.advance(pending.address, queue);
+  }
+
+  private handleMessage(payload: Buffer): void {
+    let message: OscMessage;
+    try {
+      message = decodeOscMessage(payload);
+    } catch (error) {
+      this.log.warn("Discarded malformed OSC datagram", { error: String(error) });
+      return;
+    }
+    this.last_reply_at = Date.now();
+    const queue = this.queues.get(message.address);
+    const pending = queue?.[0];
+    if (queue === undefined || pending === undefined) {
+      this.log.debug("OSC reply without pending request", { address: message.address });
+      return;
+    }
+    if (pending.timer !== undefined) {
+      clearTimeout(pending.timer);
+    }
+    queue.shift();
+    pending.resolve(message);
+    this.advance(message.address, queue);
+  }
+
+  private advance(address: string, queue: PendingRequest[]): void {
+    if (queue.length === 0) {
+      this.queues.delete(address);
+      return;
+    }
+    const next = queue[0];
+    if (next !== undefined) {
+      this.dispatch(next);
+    }
+  }
 }

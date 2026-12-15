@@ -21,23 +21,23 @@ export class CuePoint {}
 export class TakeLane {}
 
 export const WarpMode = {
-    Beats: 0,
-    Tones: 1,
-    Texture: 2,
-    Repitch: 3,
-    Complex: 4,
-    ComplexPro: 5,
-} as const
+  Beats: 0,
+  Tones: 1,
+  Texture: 2,
+  Repitch: 3,
+  Complex: 4,
+  ComplexPro: 5,
+} as const;
 
 export const GridQuantization = {
-    NoGrid: 0,
-    EightBars: 1,
-    FourBars: 2,
-    TwoBars: 3,
-    Bar: 4,
-    Half: 5,
-    Quarter: 6,
-    Eighth: 7,
-    Sixteenth: 8,
-    ThirtySecond: 9,
-} as const
+  NoGrid: 0,
+  EightBars: 1,
+  FourBars: 2,
+  TwoBars: 3,
+  Bar: 4,
+  Half: 5,
+  Quarter: 6,
+  Eighth: 7,
+  Sixteenth: 8,
+  ThirtySecond: 9,
+} as const;

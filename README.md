@@ -117,13 +117,13 @@ Main output capture records the finished signal, including MIDI instruments and 
 
 ```json
 {
-    "source": "main",
-    "startTime": 0,
-    "endTime": 64,
-    "background": true,
-    "confirm": true,
-    "planId": "plan-...",
-    "requestId": "capture-001"
+  "source": "main",
+  "startTime": 0,
+  "endTime": 64,
+  "background": true,
+  "confirm": true,
+  "planId": "plan-...",
+  "requestId": "capture-001"
 }
 ```
 
@@ -292,13 +292,13 @@ Main 出力の録音では、MIDI 楽器の実音や、Main 上のデバイス�
 
 ```json
 {
-    "source": "main",
-    "startTime": 0,
-    "endTime": 64,
-    "background": true,
-    "confirm": true,
-    "planId": "plan-...",
-    "requestId": "capture-001"
+  "source": "main",
+  "startTime": 0,
+  "endTime": 64,
+  "background": true,
+  "confirm": true,
+  "planId": "plan-...",
+  "requestId": "capture-001"
 }
 ```
 

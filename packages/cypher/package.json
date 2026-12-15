@@ -1,19 +1,19 @@
 {
-    "name": "@live-connector/cypher",
-    "version": "0.0.0",
-    "private": true,
-    "type": "module",
-    "exports": {
-        ".": "./src/index.ts"
-    },
-    "scripts": {
-        "typecheck": "tsc --noEmit",
-        "test": "vitest run"
-    },
-    "dependencies": {
-        "@live-connector/error": "workspace:*"
-    },
-    "devDependencies": {
-        "vitest": "5.1.0"
-    }
+  "name": "@live-connector/cypher",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@live-connector/error": "workspace:*"
+  },
+  "devDependencies": {
+    "vitest": "5.1.2"
+  }
 }

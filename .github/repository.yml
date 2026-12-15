@@ -7,3 +7,39 @@ scripts:
     reason: 拡張を本番向けの設定でビルドする
   - name: start
     reason: 拡張をビルドして Ableton Live で動かす
+exemptions:
+  - rule: tsconfig-strictness
+    kind: migration
+    reason: 共有の tsconfig より緩めた設定で書いたコードが残っている。設定を戻しても型の検査が通るようにコードを直してから外す
+    expires: 2027-06-15
+    paths:
+      [
+        apps/extension/tsconfig.json,
+        packages/cypher/tsconfig.json,
+        packages/env/tsconfig.json,
+        packages/error/tsconfig.json,
+        packages/json/tsconfig.json,
+        packages/log/tsconfig.json,
+        packages/lom-schema/tsconfig.json,
+      ]
+    options:
+      [
+        erasableSyntaxOnly,
+        noFallthroughCasesInSwitch,
+        noImplicitOverride,
+        noImplicitReturns,
+        noPropertyAccessFromIndexSignature,
+        noUncheckedSideEffectImports,
+        noUnusedLocals,
+        noUnusedParameters,
+      ]
+  - rule: fallow-baseline
+    kind: migration
+    reason: fallow を入れる前からあった findings を baseline に入れている。件数は main より増やさず、直して減らしてから外す
+    expires: 2027-06-15
+    paths:
+      [
+        .config/fallow/dead-code-baseline.json,
+        .config/fallow/dupes-baseline.json,
+        .config/fallow/health-baseline.json,
+      ]
